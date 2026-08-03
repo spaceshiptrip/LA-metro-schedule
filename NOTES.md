@@ -256,6 +256,53 @@ The user also requested that later polish use official-style Metro line visuals.
 
 This is a polish-phase requirement. It should not block Phase 2 query-core work or Phase 4/5 GTFS ingestion.
 
+## Future scope captured from owner discussion
+
+The owner wants the project to grow beyond A Line direct rail lookup after the static Metro rail MVP is solid.
+
+Future transit-routing goals:
+
+- Add Bee Line / Beeline bus service support after verifying the exact agency, feed source, licensing, route IDs, stop IDs, and update cadence.
+- Support trip planning to a destination and arrival/departure time, not only direct station-to-station rail lookup.
+- Show a complete ordered itinerary with every segment needed to reach the destination.
+- Include bus segments when they are part of the best route.
+- Include rail segments and line changes/transfers when they are needed.
+- Display transfer points clearly:
+  - where to get off;
+  - where to board next;
+  - expected transfer wait;
+  - route/line identifier for the next segment;
+  - direction/headsign for the next segment.
+- Keep the first implementation conservative:
+  - scheduled itinerary planning first;
+  - real-time overlays later;
+  - no private API keys in browser code;
+  - no server requirement unless the owner explicitly changes the architecture.
+
+Future wearable/companion-device goals:
+
+- Provide trip information that can be pushed to watches or companion devices.
+- Target devices mentioned by the owner:
+  - older Apple Watch Series 4;
+  - Amazfit Bip Max or similarly constrained watch;
+  - Garmin Epix Pro 2 51mm.
+- Show upcoming departure and arrival times on the wearable.
+- Provide alerts as the user approaches a boarding stop, transfer stop, or destination.
+- Show stop-by-stop progress during the trip.
+- Show ETA and remaining trip progress.
+- Potentially track the active trip and display how much of the trip is complete.
+
+Wearable implementation constraints and likely approach:
+
+- This is future work and must not block the static web MVP.
+- A static GitHub Pages site cannot reliably push native notifications to all watch platforms by itself.
+- Apple Watch support likely requires an iPhone companion path, native app, or integration through web push/Shortcuts/Calendar/Wallet-style reminders, depending on what is practical later.
+- Garmin support likely requires Garmin Connect IQ investigation.
+- Amazfit/Bip support likely requires separate platform investigation because capabilities vary significantly by model and companion app.
+- A pragmatic first step could be browser/PWA notifications on the phone, then watch mirroring through the phone notification system where supported.
+- Any location tracking must be opt-in, processed locally where possible, and clearly explain why location permission is requested.
+- Do not store or transmit location history to a project-controlled server unless the owner explicitly changes the privacy architecture.
+
 ## Not implemented yet
 
 The app does not yet:
@@ -271,6 +318,9 @@ The app does not yet:
 - implement shareable search URLs;
 - implement shadcn comboboxes;
 - implement full station lookup or all A Line stops;
+- implement Bee Line / Beeline bus data ingestion;
+- implement multimodal trip planning with buses, transfers, and line changes;
+- implement wearable notifications, watch apps, phone companion apps, or active-trip progress tracking;
 - implement all Phase 3 UI polish.
 
 ## Recommended next work
@@ -434,6 +484,11 @@ The architecture should make it straightforward to add:
 - service-alert display;
 - direct-trip queries across more than one line;
 - transfer routing in a later phase;
+- Bee Line / Beeline bus support after feed/source verification;
+- multimodal bus-and-rail itinerary planning with ordered segments and transfer instructions;
+- active-trip progress display with ETA;
+- phone/PWA notifications that can mirror to supported watches;
+- future wearable companion support for devices such as Apple Watch, Garmin Epix Pro-class devices, and Amazfit/Bip-class devices after platform capability research;
 - historical timetable comparisons;
 - PDF-vs-GTFS discrepancy reports.
 
@@ -454,6 +509,7 @@ The first release does not need:
 - a maintained SQL database;
 - automatic route planning with arbitrary transfers;
 - a native iOS or Android app.
+- native watch applications or guaranteed watch notifications.
 
 ---
 
