@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "stations": [
+    {
+      "id": "del-mar",
+      "key": "del-mar",
+      "name": "Del Mar",
+      "aliases": ["Del Mar Station"],
+      "lat": 34.1465,
+      "lon": -118.1489,
+      "routes": ["a-line"]
+    },
+    {
+      "id": "7th-street-metro-center",
+      "key": "7th-street-metro-center",
+      "name": "7th Street/Metro Center",
+      "aliases": ["7th", "7th Street"],
+      "lat": 34.0487,
+      "lon": -118.2587,
+      "routes": ["a-line"]
+    },
+    {
+      "id": "downtown-long-beach",
+      "key": "downtown-long-beach",
+      "name": "Downtown Long Beach",
+      "aliases": ["Long Beach"],
+      "lat": 33.7681,
+      "lon": -118.1929,
+      "routes": ["a-line"]
+    }
+  ]
+}

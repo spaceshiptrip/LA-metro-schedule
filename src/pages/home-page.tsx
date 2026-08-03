@@ -1,7 +1,96 @@
 import { ArrowRightLeft, CalendarDays, Clock, Search } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
+import { loadCompiledRoute, loadManifest, loadStationCatalog } from "../lib/api/static-data-client";
+import { formatDuration, formatServiceTime, parseClockTime } from "../lib/domain/service-time";
+import { findDirectTrips, type JourneyResult } from "../lib/domain/trip-query";
+import type { CompiledRouteData, Manifest, ServiceDate, Station } from "../lib/domain/types";
+
+interface HomeData {
+  manifest: Manifest;
+  route: CompiledRouteData;
+  stations: Station[];
+}
+
+function todayInLosAngeles(): ServiceDate {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+
+  return formatter.format(new Date()) as ServiceDate;
+}
 
 export function HomePage() {
+  const [data, setData] = useState<HomeData | null>(null);
+  const [originStationKey, setOriginStationKey] = useState("del-mar");
+  const [destinationStationKey, setDestinationStationKey] = useState("downtown-long-beach");
+  const [serviceDate, setServiceDate] = useState<ServiceDate>(todayInLosAngeles());
+  const [earliestTime, setEarliestTime] = useState("09:00");
+  const [results, setResults] = useState<JourneyResult[]>([]);
+  const [status, setStatus] = useState("Loading schedule data");
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadData() {
+      try {
+        const manifest = await loadManifest();
+        const [stationCatalog, route] = await Promise.all([
+          loadStationCatalog(manifest),
+          loadCompiledRoute(manifest.routes[0].dataPath),
+        ]);
+
+        if (!ignore) {
+          setData({ manifest, route, stations: stationCatalog.stations });
+          setStatus("Schedule fixture loaded");
+        }
+      } catch (error) {
+        if (!ignore) {
+          setStatus(error instanceof Error ? error.message : "Unable to load schedule data");
+        }
+      }
+    }
+
+    void loadData();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const stationOptions = useMemo(() => data?.stations ?? [], [data]);
+  const canSearch = Boolean(data) && originStationKey !== destinationStationKey;
+
+  function handleSwap() {
+    setOriginStationKey(destinationStationKey);
+    setDestinationStationKey(originStationKey);
+    setResults([]);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!data || !canSearch) {
+      setResults([]);
+      setStatus(originStationKey === destinationStationKey ? "Choose two different stations" : "Schedule data is still loading");
+      return;
+    }
+
+    const nextResults = findDirectTrips(data.route, {
+      originStationKey,
+      destinationStationKey,
+      serviceDate,
+      earliestDeparture: parseClockTime(earliestTime),
+      maxResults: 5,
+    });
+
+    setResults(nextResults);
+    setStatus(nextResults.length > 0 ? `${nextResults.length} trip${nextResults.length === 1 ? "" : "s"} found` : "No direct fixture trips found");
+  }
+
   return (
     <section className="grid gap-8">
       <div className="grid gap-3">
@@ -10,22 +99,38 @@ export function HomePage() {
           Find direct LA Metro rail trips from static schedule data.
         </h1>
         <p className="max-w-2xl text-muted-foreground">
-          Phase 0 bootstrap is in place. The GTFS compiler and query engine will populate this search flow in later phases.
+          This first interactive slice uses fixture data while the GTFS compiler is being built.
         </p>
       </div>
 
-      <form className="grid gap-4 rounded border border-border bg-surface p-4 shadow-sm" aria-label="Journey search">
+      <form className="grid gap-4 rounded border border-border bg-surface p-4 shadow-sm" aria-label="Journey search" onSubmit={handleSubmit}>
         <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-end">
           <label className="grid gap-2 text-sm font-medium">
             From
-            <input className="input" placeholder="Del Mar" disabled />
+            <select className="input" value={originStationKey} onChange={(event) => setOriginStationKey(event.target.value)}>
+              {stationOptions.map((station) => (
+                <option key={station.key} value={station.key}>
+                  {station.name}
+                </option>
+              ))}
+            </select>
           </label>
-          <Button type="button" variant="secondary" aria-label="Swap origin and destination" disabled>
+          <Button type="button" variant="secondary" aria-label="Swap origin and destination" onClick={handleSwap} disabled={!data}>
             <ArrowRightLeft aria-hidden="true" size={18} />
           </Button>
           <label className="grid gap-2 text-sm font-medium">
             To
-            <input className="input" placeholder="Downtown Long Beach" disabled />
+            <select
+              className="input"
+              value={destinationStationKey}
+              onChange={(event) => setDestinationStationKey(event.target.value)}
+            >
+              {stationOptions.map((station) => (
+                <option key={station.key} value={station.key}>
+                  {station.name}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
         <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
@@ -34,21 +139,56 @@ export function HomePage() {
               <CalendarDays aria-hidden="true" size={16} />
               Date
             </span>
-            <input className="input" type="date" disabled />
+            <input
+              className="input"
+              type="date"
+              value={serviceDate}
+              onChange={(event) => setServiceDate(event.target.value as ServiceDate)}
+            />
           </label>
           <label className="grid gap-2 text-sm font-medium">
             <span className="inline-flex items-center gap-2">
               <Clock aria-hidden="true" size={16} />
               Earliest time
             </span>
-            <input className="input" type="time" disabled />
+            <input className="input" type="time" value={earliestTime} onChange={(event) => setEarliestTime(event.target.value)} />
           </label>
-          <Button type="submit" disabled>
+          <Button type="submit" disabled={!canSearch}>
             <Search aria-hidden="true" size={18} />
             Search
           </Button>
         </div>
       </form>
+
+      <section className="grid gap-3" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">Results</h2>
+          <span className="text-sm text-muted-foreground">{status}</span>
+        </div>
+        {results.length > 0 ? (
+          <div className="grid gap-3">
+            {results.map((result) => (
+              <article className="grid gap-2 rounded border border-border bg-surface p-4 shadow-sm" key={result.tripId}>
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-2xl font-semibold">{formatServiceTime(result.scheduledDeparture)}</span>
+                  <span className="text-muted-foreground">to {formatServiceTime(result.scheduledArrival)}</span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {formatDuration(result.durationSeconds)} · A Line {result.directionLabel.toLowerCase()} toward {result.toward}
+                </p>
+                <div className="flex flex-wrap gap-2 text-xs font-medium">
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">Scheduled</span>
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">GTFS static fixture</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded border border-border bg-surface p-4 text-sm text-muted-foreground">
+            Choose stations and search. The fixture includes weekday trips between Del Mar, 7th Street/Metro Center, and Downtown Long Beach.
+          </p>
+        )}
+      </section>
     </section>
   );
 }

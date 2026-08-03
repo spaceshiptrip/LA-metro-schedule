@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "fixture-a-line-2026-08-03",
+  "generatedAt": "2026-08-03T17:45:00.000Z",
+  "source": {
+    "id": "fixture",
+    "label": "Phase 1 fixture data",
+    "url": "https://gitlab.com/LACMTA/gtfs_rail/raw/master/gtfs_rail.zip",
+    "retrievedAt": "2026-08-03T17:45:00.000Z"
+  },
+  "serviceDateRange": {
+    "start": "2026-08-03",
+    "end": "2026-08-09"
+  },
+  "routeCatalogPath": "data/catalog/routes.fixture.json",
+  "stationCatalogPath": "data/catalog/stations.fixture.json",
+  "routes": [
+    {
+      "id": "801",
+      "slug": "a-line",
+      "shortName": "A",
+      "longName": "A Line",
+      "color": "0072BC",
+      "dataPath": "data/routes/a-line/route.fixture.json"
+    }
+  ]
+}
