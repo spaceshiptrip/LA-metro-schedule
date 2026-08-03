@@ -3,7 +3,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
 import { loadCompiledRoute, loadManifest, loadStationCatalog } from "../lib/api/static-data-client";
 import { formatDuration, formatServiceTime, parseClockTime } from "../lib/domain/service-time";
-import { findDirectTrips, type JourneyResult } from "../lib/domain/trip-query";
+import { queryDirectTrips, type JourneyQueryEmptyReason, type JourneyResult } from "../lib/domain/trip-query";
 import type { CompiledRouteData, Manifest, ServiceDate, Station } from "../lib/domain/types";
 
 interface HomeData {
@@ -22,6 +22,15 @@ function todayInLosAngeles(): ServiceDate {
 
   return formatter.format(new Date()) as ServiceDate;
 }
+
+const emptyReasonLabels: Record<JourneyQueryEmptyReason, string> = {
+  "outside-coverage": "The selected date is outside the fixture data coverage.",
+  "no-service-on-date": "No fixture service is active on the selected date.",
+  "same-station": "Choose two different stations.",
+  "station-not-on-route": "One of the selected stations is not available on this route.",
+  "no-direct-trip": "No direct fixture trip serves that station pair.",
+  "no-trip-after-time": "Direct fixture trips exist, but none depart after the selected time.",
+};
 
 export function HomePage() {
   const [data, setData] = useState<HomeData | null>(null);
@@ -62,6 +71,10 @@ export function HomePage() {
   }, []);
 
   const stationOptions = useMemo(() => data?.stations ?? [], [data]);
+  const stationNameByKey = useMemo(
+    () => new Map(stationOptions.map((station) => [station.key, station.name])),
+    [stationOptions],
+  );
   const canSearch = Boolean(data) && originStationKey !== destinationStationKey;
 
   function handleSwap() {
@@ -79,7 +92,7 @@ export function HomePage() {
       return;
     }
 
-    const nextResults = findDirectTrips(data.route, {
+    const outcome = queryDirectTrips(data.route, {
       originStationKey,
       destinationStationKey,
       serviceDate,
@@ -87,8 +100,12 @@ export function HomePage() {
       maxResults: 5,
     });
 
-    setResults(nextResults);
-    setStatus(nextResults.length > 0 ? `${nextResults.length} trip${nextResults.length === 1 ? "" : "s"} found` : "No direct fixture trips found");
+    setResults(outcome.results);
+    setStatus(
+      outcome.status === "ok"
+        ? `${outcome.results.length} trip${outcome.results.length === 1 ? "" : "s"} found`
+        : emptyReasonLabels[outcome.reason],
+    );
   }
 
   return (
@@ -173,6 +190,10 @@ export function HomePage() {
                   <span className="text-2xl font-semibold">{formatServiceTime(result.scheduledDeparture)}</span>
                   <span className="text-muted-foreground">to {formatServiceTime(result.scheduledArrival)}</span>
                 </div>
+                <p className="text-sm font-medium">
+                  {stationNameByKey.get(result.originStationKey) ?? result.originStationKey} to{" "}
+                  {stationNameByKey.get(result.destinationStationKey) ?? result.destinationStationKey}
+                </p>
                 <p className="text-sm text-muted-foreground">
                   {formatDuration(result.durationSeconds)} · A Line {result.directionLabel.toLowerCase()} toward {result.toward}
                 </p>

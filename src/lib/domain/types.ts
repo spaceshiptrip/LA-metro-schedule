@@ -59,6 +59,11 @@ export interface RouteCatalog {
 export type DirectionId = 0 | 1;
 export type ServiceCategory = "weekday" | "saturday" | "sunday-holiday";
 
+export interface ServiceWindow {
+  category: ServiceCategory;
+  dates: ServiceDate[];
+}
+
 export interface StopTime {
   stationKey: string;
   arrival: number;
@@ -78,5 +83,6 @@ export interface Trip {
 export interface CompiledRouteData extends RouteSummary {
   schemaVersion: number;
   serviceDateRange: ServiceDateRange;
+  serviceWindows: ServiceWindow[];
   trips: Trip[];
 }

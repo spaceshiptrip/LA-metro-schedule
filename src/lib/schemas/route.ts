@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { routeSummarySchema, serviceDateRangeSchema } from "./manifest";
+import { routeSummarySchema, serviceDateRangeSchema, serviceDateSchema } from "./manifest";
 
 export const directionIdSchema = z.union([z.literal(0), z.literal(1)]);
 
@@ -25,6 +25,11 @@ export const tripSchema = z.object({
   stopTimes: z.array(stopTimeSchema).min(2),
 });
 
+export const serviceWindowSchema = z.object({
+  category: serviceCategorySchema,
+  dates: z.array(serviceDateSchema),
+});
+
 export const routeCatalogSchema = z.object({
   schemaVersion: z.literal(1),
   routes: z.array(routeSummarySchema),
@@ -33,6 +38,7 @@ export const routeCatalogSchema = z.object({
 export const compiledRouteDataSchema = routeSummarySchema.extend({
   schemaVersion: z.literal(1),
   serviceDateRange: serviceDateRangeSchema,
+  serviceWindows: z.array(serviceWindowSchema),
   trips: z.array(tripSchema),
 });
 

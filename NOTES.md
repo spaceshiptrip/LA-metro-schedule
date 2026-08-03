@@ -16,6 +16,281 @@
 
 ---
 
+# Implementation Status
+
+Last updated during local implementation work on August 3, 2026.
+
+This section records what has actually been implemented in the repository so future Codex sessions and human contributors do not confuse the architecture plan with finished behavior.
+
+## Current Git state and branches
+
+- `main` has Phase 0 and the first Phase 1 / partial Phase 2 implementation committed and pushed.
+- Commit `053c876` is named `working on phase 1 and phase 2`.
+- The current active development branch is `phase-2-query-core`.
+- The `phase-2-query-core` branch contains additional uncommitted Phase 2 query-core improvements described below.
+
+## Completed: Phase 0 repository bootstrap
+
+Phase 0 is complete.
+
+Implemented:
+
+- Vite React TypeScript application scaffold.
+- Tailwind CSS v4 integration through the Vite plugin.
+- shadcn/ui metadata in `components.json`.
+- Strict TypeScript project references:
+  - `tsconfig.json`;
+  - `tsconfig.app.json`;
+  - `tsconfig.node.json`.
+- ESLint flat config.
+- Vitest config using `jsdom`.
+- Basic React app shell with hash routing for GitHub Pages compatibility.
+- Routes:
+  - home/search page;
+  - diagnostics page;
+  - about page;
+  - not-found page.
+- GitHub Actions workflows:
+  - CI workflow;
+  - GitHub Pages deploy workflow;
+  - placeholder GTFS refresh workflow;
+  - placeholder PDF backup refresh workflow.
+- Dependabot config.
+- `.gitignore`, `.editorconfig`, `.nvmrc`, `README.md`, and `pyproject.toml`.
+- Placeholder Python entry points for future GTFS and PDF pipelines:
+  - `scripts/gtfs/main.py`;
+  - `scripts/pdf/main.py`.
+- Public static directories and fixture directories.
+- Local Node version guidance through `.nvmrc` set to Node 22, matching GitHub Actions.
+
+Validation performed:
+
+```bash
+npm run check
+```
+
+The Phase 0 scaffold passed lint, typecheck, unit tests, and production build.
+
+## Completed: Phase 1 data contracts and fixture data
+
+Phase 1 is functionally complete for the current static-app architecture.
+
+Implemented:
+
+- TypeScript domain types for:
+  - service dates;
+  - data sources;
+  - service date ranges;
+  - routes;
+  - manifest route entries;
+  - station catalogs;
+  - route catalogs;
+  - service categories;
+  - stop times;
+  - trips;
+  - compiled route data.
+- Zod schemas for:
+  - manifest JSON;
+  - route catalog JSON;
+  - station catalog JSON;
+  - compiled route JSON.
+- Runtime validation of downloaded static JSON.
+- Static data client in `src/lib/api/static-data-client.ts`.
+- Base-path-safe data URL resolution using `import.meta.env.BASE_URL`, so GitHub Pages project URLs work.
+- Manifest fetch uses `cache: "no-cache"` so the browser can detect newly generated data.
+- Fixture static data under `public/data`.
+- Diagnostics page now loads the manifest, route catalog, and station catalog through the real static data client.
+- Diagnostics page displays:
+  - app version;
+  - Vite base path;
+  - dataset ID;
+  - generation timestamp;
+  - schedule source label;
+  - coverage range;
+  - route count;
+  - station count;
+  - real-time provider status.
+- Tests for:
+  - manifest schema accepts the fixture manifest;
+  - manifest schema rejects invalid data;
+  - route schema accepts the fixture route data;
+  - station schema accepts the fixture station catalog;
+  - static data URL resolution under a non-root base path;
+  - static data client wraps schema failures in a domain-specific error.
+
+Important caveat:
+
+- The current JSON files in `public/data` are intentionally tiny fixture data.
+- They were manually authored for development and testing.
+- They are not complete LA Metro data.
+- They are not parsed from the PDF.
+- They are not downloaded from the Metro GTFS API or GTFS ZIP.
+- They currently include only a small set of stations and trips sufficient to prove the browser loading, validation, diagnostics, and query flow.
+
+This caveat must remain visible in implementation discussions until Phase 4 and Phase 5 replace the fixtures with generated GTFS-derived data.
+
+## In progress: Phase 2 query core
+
+Phase 2 is partially implemented on `main` and further improved on the current `phase-2-query-core` branch.
+
+Implemented before the current branch:
+
+- Service time parsing from `HH:mm` to service seconds.
+- Service time display formatting.
+- Duration formatting.
+- Basic service category detection from service date:
+  - weekday;
+  - Saturday;
+  - Sunday/holiday.
+- Basic direct-trip lookup for a station pair.
+- Sorting by origin departure time.
+- `maxResults` limiting.
+- Result model containing:
+  - route slug;
+  - trip ID;
+  - service date;
+  - origin station key;
+  - destination station key;
+  - scheduled departure;
+  - scheduled arrival;
+  - duration;
+  - direction label;
+  - headsign/toward value;
+  - real-time status;
+  - static GTFS source label.
+
+Additional work now implemented on `phase-2-query-core`:
+
+- `serviceWindows` added to compiled route data so service can be evaluated by explicit active dates instead of only weekday/weekend category.
+- Structured query outcomes added:
+  - `ok`;
+  - `outside-coverage`;
+  - `no-service-on-date`;
+  - `same-station`;
+  - `station-not-on-route`;
+  - `no-direct-trip`;
+  - `no-trip-after-time`.
+- Coverage validation:
+  - rejects dates before or after the route data coverage range.
+- Active-service validation:
+  - distinguishes a covered date with no active service from a date outside the data range.
+- Station validation:
+  - detects selected station keys that are not present in the compiled route data.
+- Short-turn handling:
+  - fixture data includes a trip that serves the origin but ends before the requested destination.
+  - query logic excludes that trip from full origin-to-destination results.
+- After-midnight handling:
+  - fixture data includes service times greater than 24 hours.
+  - tests confirm trips after midnight can be represented and queried using service seconds.
+- UI empty-state messages now use the structured query outcome instead of a generic `No direct fixture trips found` message.
+
+Tests currently cover:
+
+- service time parsing;
+- service time formatting;
+- duration formatting;
+- direct trip lookup;
+- reverse-direction lookup;
+- short-turn exclusion;
+- after-midnight service times;
+- outside-coverage dates;
+- covered but inactive service dates;
+- no direct trip on active service date;
+- no later trip after the selected time;
+- schema acceptance for the expanded route fixture.
+
+Validation performed after the Phase 2 branch changes:
+
+```bash
+npm run check
+```
+
+The branch passed lint, typecheck, unit tests, and production build.
+
+## Current frontend behavior
+
+The Home page is interactive, but it is still backed by fixture data.
+
+Implemented:
+
+- Origin station selector.
+- Destination station selector.
+- Swap button.
+- Service date input.
+- Earliest time input.
+- Search button.
+- Result cards.
+- Result status text.
+- Empty-state messages based on structured query reasons.
+
+Result cards currently show:
+
+- scheduled departure time;
+- scheduled arrival time;
+- origin station name;
+- destination station name;
+- duration;
+- line and direction;
+- terminal/headsign;
+- scheduled badge;
+- GTFS static fixture badge.
+
+The user explicitly requested that final/polished result cards show the start station and end station. That has been implemented in the current branch and is now also reflected in section 15.3.
+
+## Current visual asset decisions
+
+The About page includes two user-provided images:
+
+- `docs/logo.png`;
+- `docs/vibemonkey.png`.
+
+These are rendered as circular images using CSS, regardless of the source image aspect ratio.
+
+The user also requested that later polish use official-style Metro line visuals. The design notes now require:
+
+- line identifiers that match the visual style of `~/Downloads/lines.jpg` and `~/Downloads/rail.png`;
+- route-colored rail icons;
+- transparent icon backgrounds;
+- no checkerboard or masked-background artifacts;
+- review of current Metro brand/trademark rules before public launch.
+
+This is a polish-phase requirement. It should not block Phase 2 query-core work or Phase 4/5 GTFS ingestion.
+
+## Not implemented yet
+
+The app does not yet:
+
+- download Metro static rail GTFS;
+- parse GTFS ZIP files;
+- compile real LA Metro route, station, trip, stop-time, calendar, or calendar-date data;
+- parse the PDF timetable;
+- publish generated content-hashed JSON shards;
+- run scheduled data refreshes that commit generated data;
+- implement a real-time provider;
+- verify browser CORS for `api.metro.net`;
+- implement shareable search URLs;
+- implement shadcn comboboxes;
+- implement full station lookup or all A Line stops;
+- implement all Phase 3 UI polish.
+
+## Recommended next work
+
+Finish Phase 2 before starting GTFS ingestion.
+
+The next useful Phase 2 tasks are:
+
+1. Keep query logic independent of React.
+2. Expand controlled fixtures to include calendar exceptions more explicitly.
+3. Add tests for skipped-stop behavior if the generated data needs to distinguish skipped stops from absent stops.
+4. Add tests for result sorting when multiple trips share nearby times.
+5. Add tests for exact-boundary behavior at coverage start/end dates.
+6. Decide whether `serviceWindows` should remain in the compiled route contract or be replaced by a more GTFS-like calendar structure during Phase 5.
+7. Improve Home page state so changing form inputs after a search either clears stale results or clearly labels them as previous results.
+
+After Phase 2 is stable, start Phase 4 and Phase 5 together in a dedicated branch because the GTFS parser and compiler need to be validated against the same generated data contract.
+
+---
+
 # 0. Instructions to Codex CLI
 
 Treat this document as the controlling implementation specification.
@@ -2135,6 +2410,8 @@ Display:
 
 - departure time prominently;
 - arrival time;
+- origin station name;
+- destination station name;
 - duration;
 - direction/toward terminal;
 - scheduled vs live badge;
@@ -2228,6 +2505,8 @@ Use a restrained transit-oriented design:
 
 - neutral background;
 - A Line color as an accent, sourced from GTFS when sensible;
+- official-style line identifiers matching the visual language of the reference files `~/Downloads/lines.jpg` and `~/Downloads/rail.png`, subject to current Metro brand and trademark rules before public launch;
+- route-colored rail icons generated/exported with transparent backgrounds, not checkerboard or masked-background artifacts;
 - strong time typography;
 - clear status badges;
 - no excessive animation;
