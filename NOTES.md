@@ -359,11 +359,10 @@ Future map and real-time visualization goals:
 
 The app does not yet:
 
-- run the Metro static rail GTFS download against the live URL in this branch;
-- validate generated output from the full live Metro rail GTFS feed;
 - parse the PDF timetable;
 - publish generated content-hashed JSON shards;
-- run scheduled data refreshes that commit generated data;
+- run scheduled data refreshes that automatically download, unpack, compile, validate, commit, and deploy generated GTFS data;
+- expose any owner-triggered UI control for requesting a backend/static-data refresh;
 - implement a real-time provider;
 - verify browser CORS for `api.metro.net`;
 - implement shareable search URLs;
@@ -598,13 +597,35 @@ Current generated-data behavior:
 
 Important current limitations:
 
-- The live Metro rail GTFS ZIP has not been downloaded or compiled during this branch yet.
-- The public app is still loading the existing fixture JSON in `public/data`, not generated live Metro data.
+- The live Metro rail GTFS ZIP has been manually downloaded and compiled locally during this branch.
+- The public app can load the checked-in generated A Line data in `public/data`, but the automated GitHub Actions refresh workflow is not wired to that compiler yet.
 - The compiler currently targets one route ID at a time, defaulting to `801`.
 - Route/station grouping is intentionally conservative and may need refinement after inspecting the real Metro stop hierarchy.
 - Shapes, transfers, fare data, alerts, and real-time feeds are not compiled yet.
 - Generated filenames are deterministic but not content-hashed yet.
 - The scheduled GitHub Actions refresh workflow has not been connected to the compiler yet.
+
+Next data-refresh work:
+
+- Wire the GTFS compiler into GitHub Actions so the repository can refresh schedule data automatically.
+- The automated refresh should:
+  - download the official Metro rail GTFS ZIP;
+  - verify the ZIP can be opened safely;
+  - unpack it with ZIP-slip protection;
+  - compile route `801` into the browser static-data contract;
+  - validate generated JSON with schema/domain tests;
+  - avoid committing when the source feed content is unchanged;
+  - commit changed generated data with the GitHub Actions bot account;
+  - let the existing Pages deployment publish the new static data.
+- Prefer scheduled and manual `workflow_dispatch` refresh first because that fits the current serverless GitHub Pages architecture.
+- A future UI button such as `Update schedule data` or `Refresh backend data` is desirable, but it needs a safe trigger design.
+- A plain public GitHub Pages UI cannot safely store a GitHub token or privileged secret in the browser.
+- Possible safe designs for a future UI-triggered refresh:
+  - owner-only GitHub Actions manual dispatch from the GitHub web UI;
+  - a GitHub Actions workflow badge/link or instructions from the diagnostics page;
+  - a local developer command that runs the compiler and commits generated data;
+  - an authenticated external trigger only if the owner later accepts adding a secure backend-like component.
+- Do not add a browser button that embeds a GitHub token, Metro API key, or other credential in frontend code.
 
 ---
 
