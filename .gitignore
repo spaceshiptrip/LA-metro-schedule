@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build outputs
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# Vite and local env
+.vite/
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Generated transit data and temporary downloads
+tmp/
+downloads/
+*.zip
+*.sqlite
+*.db
+
+# Secrets and credentials
+*service-account*.json
+credentials.json
+token.json
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

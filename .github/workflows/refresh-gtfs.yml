@@ -1,0 +1,25 @@
+name: Refresh GTFS
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 16 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Placeholder
+        run: echo "GTFS refresh is planned for Phase 4."
