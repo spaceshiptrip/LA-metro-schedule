@@ -69,6 +69,8 @@ export interface StopTime {
   arrival: number;
   departure: number;
   stopSequence: number;
+  pickupType?: 0 | 1 | 2 | 3;
+  dropOffType?: 0 | 1 | 2 | 3;
 }
 
 export interface Trip {

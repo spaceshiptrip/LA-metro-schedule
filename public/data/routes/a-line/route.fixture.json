@@ -123,6 +123,34 @@
       ]
     },
     {
+      "tripId": "fixture-a-line-skipped-dropoff-1107",
+      "serviceCategory": "weekday",
+      "directionId": 1,
+      "directionLabel": "Southbound",
+      "headsign": "Downtown Long Beach",
+      "stopTimes": [
+        {
+          "stationKey": "del-mar",
+          "arrival": 40020,
+          "departure": 40020,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 42600,
+          "departure": 42660,
+          "stopSequence": 2
+        },
+        {
+          "stationKey": "downtown-long-beach",
+          "arrival": 44340,
+          "departure": 44340,
+          "stopSequence": 3,
+          "dropOffType": 1
+        }
+      ]
+    },
+    {
       "tripId": "fixture-a-line-overnight-2355",
       "serviceCategory": "weekday",
       "directionId": 1,

@@ -9,11 +9,15 @@ export const serviceCategorySchema = z.union([
   z.literal("sunday-holiday"),
 ]);
 
+const stopAvailabilityTypeSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+
 export const stopTimeSchema = z.object({
   stationKey: z.string().min(1),
   arrival: z.number().int().nonnegative(),
   departure: z.number().int().nonnegative(),
   stopSequence: z.number().int().positive(),
+  pickupType: stopAvailabilityTypeSchema.optional(),
+  dropOffType: stopAvailabilityTypeSchema.optional(),
 });
 
 export const tripSchema = z.object({

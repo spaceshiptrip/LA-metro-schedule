@@ -179,6 +179,10 @@ Additional work now implemented on `phase-2-query-core`:
 - Short-turn handling:
   - fixture data includes a trip that serves the origin but ends before the requested destination.
   - query logic excludes that trip from full origin-to-destination results.
+- Stop availability handling:
+  - stop times can include GTFS-style `pickupType` and `dropOffType` values.
+  - query logic excludes a trip when the origin does not allow pickup or the destination does not allow drop-off.
+  - fixture data includes a trip that reaches the requested destination station but marks drop-off unavailable.
 - After-midnight handling:
   - fixture data includes service times greater than 24 hours.
   - tests confirm trips after midnight can be represented and queried using service seconds.
@@ -192,11 +196,19 @@ Tests currently cover:
 - direct trip lookup;
 - reverse-direction lookup;
 - short-turn exclusion;
+- unavailable pickup/drop-off exclusion;
 - after-midnight service times;
+- exact coverage start-date behavior;
+- exact coverage end-date behavior;
+- dates before coverage;
 - outside-coverage dates;
+- same-station searches;
+- unknown station keys;
 - covered but inactive service dates;
 - no direct trip on active service date;
 - no later trip after the selected time;
+- Home page fixture search interaction;
+- Home page stale-result clearing when search criteria change;
 - schema acceptance for the expanded route fixture.
 
 Validation performed after the Phase 2 branch changes:
@@ -222,6 +234,7 @@ Implemented:
 - Result cards.
 - Result status text.
 - Empty-state messages based on structured query reasons.
+- Stale result clearing when search inputs change after a submitted query.
 
 Result cards currently show:
 
@@ -303,6 +316,28 @@ Wearable implementation constraints and likely approach:
 - Any location tracking must be opt-in, processed locally where possible, and clearly explain why location permission is requested.
 - Do not store or transmit location history to a project-controlled server unless the owner explicitly changes the privacy architecture.
 
+Future map and real-time visualization goals:
+
+- Integrate an interactive map after the static schedule and routing core are reliable.
+- Consider Google Maps as a candidate map provider, but verify pricing, quota, API-key restrictions, referrer restrictions, terms, and whether the key can be safely used from a public GitHub Pages site.
+- Keep a non-Google map option open if Google Maps cost, key exposure, or terms do not fit the project constraints.
+- Overlay Metro rail line geometry on the map using GTFS `shapes.txt` or another verified official source.
+- Overlay Bee Line / Beeline bus route geometry after the correct feed/source is verified.
+- Show stops/stations on the map with route-aware styling.
+- Show known real-time transit vehicle locations when an official, browser-compatible, keyless or safely proxied source is verified.
+- If the user is currently on an active trip, show:
+  - current trip segment;
+  - next stop;
+  - ETA to next stop;
+  - ETA to final destination;
+  - remaining stops;
+  - transfer countdowns when applicable;
+  - progress along the planned itinerary.
+- Do not present stale vehicle positions as live.
+- If real-time vehicle data is unavailable, the map must still show scheduled route geometry and scheduled progress estimates where possible.
+- Location tracking for active-trip progress must be opt-in and local-first where feasible.
+- Do not add a persistent server or paid mapping dependency unless the owner explicitly revises the architecture.
+
 ## Not implemented yet
 
 The app does not yet:
@@ -320,6 +355,9 @@ The app does not yet:
 - implement full station lookup or all A Line stops;
 - implement Bee Line / Beeline bus data ingestion;
 - implement multimodal trip planning with buses, transfers, and line changes;
+- implement Google Maps or another interactive map provider;
+- overlay rail or Bee Line / Beeline route maps;
+- show real-time transit vehicles on a map;
 - implement wearable notifications, watch apps, phone companion apps, or active-trip progress tracking;
 - implement all Phase 3 UI polish.
 
@@ -475,6 +513,8 @@ The architecture should make it straightforward to add:
 - complete station timetables;
 - reverse-trip search;
 - route maps and shapes;
+- interactive map view with rail and Bee Line / Beeline route overlays after provider/API feasibility is verified;
+- real-time transit vehicle map display when official compatible data is available;
 - nearby-station lookup;
 - favorites;
 - shareable query URLs;

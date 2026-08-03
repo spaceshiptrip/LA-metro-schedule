@@ -65,8 +65,18 @@ function stationKeysForRoute(route: CompiledRouteData) {
   return new Set(route.trips.flatMap((trip) => trip.stopTimes.map((stopTime) => stopTime.stationKey)));
 }
 
+function allowsPickup(stopTime: StopTime) {
+  return stopTime.pickupType === undefined || stopTime.pickupType !== 1;
+}
+
+function allowsDropOff(stopTime: StopTime) {
+  return stopTime.dropOffType === undefined || stopTime.dropOffType !== 1;
+}
+
 function findStationPair(trip: Trip, originStationKey: string, destinationStationKey: string): MatchedTrip | null {
-  const originIndex = trip.stopTimes.findIndex((stopTime) => stopTime.stationKey === originStationKey);
+  const originIndex = trip.stopTimes.findIndex(
+    (stopTime) => stopTime.stationKey === originStationKey && allowsPickup(stopTime),
+  );
 
   if (originIndex < 0) {
     return null;
@@ -74,7 +84,7 @@ function findStationPair(trip: Trip, originStationKey: string, destinationStatio
 
   const destination = trip.stopTimes
     .slice(originIndex + 1)
-    .find((stopTime) => stopTime.stationKey === destinationStationKey);
+    .find((stopTime) => stopTime.stationKey === destinationStationKey && allowsDropOff(stopTime));
 
   if (!destination) {
     return null;

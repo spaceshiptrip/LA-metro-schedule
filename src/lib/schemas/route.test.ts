@@ -7,6 +7,6 @@ describe("compiledRouteDataSchema", () => {
     const route = compiledRouteDataSchema.parse(routeFixture);
 
     expect(route.slug).toBe("a-line");
-    expect(route.trips).toHaveLength(5);
+    expect(route.trips).toHaveLength(6);
   });
 });

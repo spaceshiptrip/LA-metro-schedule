@@ -40,6 +40,7 @@ export function HomePage() {
   const [earliestTime, setEarliestTime] = useState("09:00");
   const [results, setResults] = useState<JourneyResult[]>([]);
   const [status, setStatus] = useState("Loading schedule data");
+  const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -77,10 +78,18 @@ export function HomePage() {
   );
   const canSearch = Boolean(data) && originStationKey !== destinationStationKey;
 
+  function clearPreviousSearch() {
+    if (hasSearched) {
+      setResults([]);
+      setStatus("Search criteria changed");
+      setHasSearched(false);
+    }
+  }
+
   function handleSwap() {
     setOriginStationKey(destinationStationKey);
     setDestinationStationKey(originStationKey);
-    setResults([]);
+    clearPreviousSearch();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -101,6 +110,7 @@ export function HomePage() {
     });
 
     setResults(outcome.results);
+    setHasSearched(true);
     setStatus(
       outcome.status === "ok"
         ? `${outcome.results.length} trip${outcome.results.length === 1 ? "" : "s"} found`
@@ -124,7 +134,14 @@ export function HomePage() {
         <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-end">
           <label className="grid gap-2 text-sm font-medium">
             From
-            <select className="input" value={originStationKey} onChange={(event) => setOriginStationKey(event.target.value)}>
+            <select
+              className="input"
+              value={originStationKey}
+              onChange={(event) => {
+                setOriginStationKey(event.target.value);
+                clearPreviousSearch();
+              }}
+            >
               {stationOptions.map((station) => (
                 <option key={station.key} value={station.key}>
                   {station.name}
@@ -140,7 +157,10 @@ export function HomePage() {
             <select
               className="input"
               value={destinationStationKey}
-              onChange={(event) => setDestinationStationKey(event.target.value)}
+              onChange={(event) => {
+                setDestinationStationKey(event.target.value);
+                clearPreviousSearch();
+              }}
             >
               {stationOptions.map((station) => (
                 <option key={station.key} value={station.key}>
@@ -160,7 +180,10 @@ export function HomePage() {
               className="input"
               type="date"
               value={serviceDate}
-              onChange={(event) => setServiceDate(event.target.value as ServiceDate)}
+              onChange={(event) => {
+                setServiceDate(event.target.value as ServiceDate);
+                clearPreviousSearch();
+              }}
             />
           </label>
           <label className="grid gap-2 text-sm font-medium">
@@ -168,7 +191,15 @@ export function HomePage() {
               <Clock aria-hidden="true" size={16} />
               Earliest time
             </span>
-            <input className="input" type="time" value={earliestTime} onChange={(event) => setEarliestTime(event.target.value)} />
+            <input
+              className="input"
+              type="time"
+              value={earliestTime}
+              onChange={(event) => {
+                setEarliestTime(event.target.value);
+                clearPreviousSearch();
+              }}
+            />
           </label>
           <Button type="submit" disabled={!canSearch}>
             <Search aria-hidden="true" size={18} />
