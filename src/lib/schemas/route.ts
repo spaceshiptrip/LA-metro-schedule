@@ -26,7 +26,7 @@ export const tripSchema = z.object({
   serviceDates: z.array(serviceDateSchema),
   directionId: directionIdSchema,
   directionLabel: z.string().min(1),
-  headsign: z.string().min(1),
+  headsign: z.string(),
   stopTimes: z.array(stopTimeSchema).min(2),
 });
 

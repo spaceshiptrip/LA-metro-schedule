@@ -23,6 +23,29 @@ def slugify(value: str) -> str:
     return slug or "unknown"
 
 
+def route_display_short_name(route: Route) -> str:
+    if route.route_short_name.strip():
+        return route.route_short_name.strip()
+
+    match = re.search(r"\b([A-Z])\s+Line\b", route.route_long_name)
+    if match:
+        return match.group(1)
+
+    if route.route_long_name.strip():
+        return route.route_long_name.strip()
+
+    return route.route_id
+
+
+def make_route_slug(route: Route) -> str:
+    short_name = route_display_short_name(route)
+
+    if re.fullmatch(r"[A-Za-z]", short_name):
+        return slugify(f"{short_name}-line")
+
+    return slugify(short_name)
+
+
 def parse_service_date(value: str) -> date:
     return datetime.strptime(value, "%Y%m%d").date()
 
@@ -123,7 +146,7 @@ def route_summary(route: Route, route_slug: str) -> dict[str, object]:
     summary: dict[str, object] = {
         "id": route.route_id,
         "slug": route_slug,
-        "shortName": route.route_short_name,
+        "shortName": route_display_short_name(route),
         "longName": route.route_long_name,
     }
 
@@ -145,7 +168,7 @@ def compile_route(
     if route is None:
         raise GtfsCompileError(f"Route {route_id} was not found in GTFS feed.")
 
-    route_slug = slugify(f"{route.route_short_name}-line")
+    route_slug = make_route_slug(route)
     stops_by_id = {stop.stop_id: stop for stop in feed.stops}
     trips = [trip for trip in feed.trips if trip.route_id == route_id]
     trip_ids = {trip.trip_id for trip in trips}
@@ -226,7 +249,7 @@ def compile_route(
                 "serviceDates": [service_date_to_string(active_date) for active_date in active_dates],
                 "directionId": trip.direction_id,
                 "directionLabel": direction_label(trip.direction_id),
-                "headsign": trip.trip_headsign,
+                "headsign": trip.trip_headsign.strip() or direction_label(trip.direction_id),
                 "stopTimes": compiled_stop_times,
             }
         )

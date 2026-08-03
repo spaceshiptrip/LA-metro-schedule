@@ -2,37 +2,532 @@
   "schemaVersion": 1,
   "stations": [
     {
-      "id": "del-mar",
-      "key": "del-mar",
-      "name": "Del Mar",
+      "id": "downtown-long-beach-station",
+      "key": "downtown-long-beach-station",
+      "name": "Downtown Long Beach Station",
       "aliases": [],
       "routes": [
-        "a-line"
+        "line"
       ],
-      "lat": 34.1465,
-      "lon": -118.1489
+      "lat": 33.768071,
+      "lon": -118.192921
     },
     {
-      "id": "7th-street-metro-center",
-      "key": "7th-street-metro-center",
-      "name": "7th Street/Metro Center",
+      "id": "pacific-ave-station",
+      "key": "pacific-ave-station",
+      "name": "Pacific Ave Station",
       "aliases": [],
       "routes": [
-        "a-line"
+        "line"
       ],
-      "lat": 34.0487,
-      "lon": -118.2587
+      "lat": 33.772258,
+      "lon": -118.1937
     },
     {
-      "id": "downtown-long-beach",
-      "key": "downtown-long-beach",
-      "name": "Downtown Long Beach",
+      "id": "anaheim-street-station",
+      "key": "anaheim-street-station",
+      "name": "Anaheim Street Station",
       "aliases": [],
       "routes": [
-        "a-line"
+        "line"
       ],
-      "lat": 33.7681,
-      "lon": -118.1929
+      "lat": 33.78183,
+      "lon": -118.189384
+    },
+    {
+      "id": "pacific-coast-hwy-station",
+      "key": "pacific-coast-hwy-station",
+      "name": "Pacific Coast Hwy Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.78909,
+      "lon": -118.189382
+    },
+    {
+      "id": "willow-street-station",
+      "key": "willow-street-station",
+      "name": "Willow Street Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.807079,
+      "lon": -118.189834
+    },
+    {
+      "id": "wardlow-station",
+      "key": "wardlow-station",
+      "name": "Wardlow Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.819865,
+      "lon": -118.19609
+    },
+    {
+      "id": "del-amo-station",
+      "key": "del-amo-station",
+      "name": "Del Amo Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.848222,
+      "lon": -118.211017
+    },
+    {
+      "id": "artesia-station",
+      "key": "artesia-station",
+      "name": "Artesia Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.876082,
+      "lon": -118.222503
+    },
+    {
+      "id": "compton-station",
+      "key": "compton-station",
+      "name": "Compton Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.89749,
+      "lon": -118.224249
+    },
+    {
+      "id": "willowbrook-rosa-parks-station-metro-a-line",
+      "key": "willowbrook-rosa-parks-station-metro-a-line",
+      "name": "Willowbrook - Rosa Parks Station - Metro A-Line",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.928048,
+      "lon": -118.237555
+    },
+    {
+      "id": "103rd-street-watts-towers-station",
+      "key": "103rd-street-watts-towers-station",
+      "name": "103rd Street / Watts Towers  Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.94222,
+      "lon": -118.243159
+    },
+    {
+      "id": "firestone-station",
+      "key": "firestone-station",
+      "name": "Firestone Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.959611,
+      "lon": -118.243205
+    },
+    {
+      "id": "florence-station",
+      "key": "florence-station",
+      "name": "Florence Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.97374,
+      "lon": -118.243271
+    },
+    {
+      "id": "slauson-station",
+      "key": "slauson-station",
+      "name": "Slauson Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.98876,
+      "lon": -118.243398
+    },
+    {
+      "id": "vernon-station",
+      "key": "vernon-station",
+      "name": "Vernon Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.00292,
+      "lon": -118.243303
+    },
+    {
+      "id": "washington-station",
+      "key": "washington-station",
+      "name": "Washington Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.01965,
+      "lon": -118.243084
+    },
+    {
+      "id": "san-pedro-street-station",
+      "key": "san-pedro-street-station",
+      "name": "San Pedro Street Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.026807,
+      "lon": -118.255505
+    },
+    {
+      "id": "grand-lattc-station",
+      "key": "grand-lattc-station",
+      "name": "Grand / LATTC Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.033155,
+      "lon": -118.269333
+    },
+    {
+      "id": "pico-station",
+      "key": "pico-station",
+      "name": "Pico Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.040735,
+      "lon": -118.266118
+    },
+    {
+      "id": "7th-street-metro-center-station-metro-a-e-lines",
+      "key": "7th-street-metro-center-station-metro-a-e-lines",
+      "name": "7th Street / Metro Center Station - Metro A & E Lines",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.04861,
+      "lon": -118.258822
+    },
+    {
+      "id": "1st-street-station",
+      "key": "1st-street-station",
+      "name": "1st Street Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.76874,
+      "lon": -118.189362
+    },
+    {
+      "id": "5th-street-station",
+      "key": "5th-street-station",
+      "name": "5th Street Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 33.773598,
+      "lon": -118.189412
+    },
+    {
+      "id": "glendora-station",
+      "key": "glendora-station",
+      "name": "Glendora Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.1319,
+      "lon": -117.8663
+    },
+    {
+      "id": "san-dimas-station",
+      "key": "san-dimas-station",
+      "name": "San Dimas Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.1052,
+      "lon": -117.8058
+    },
+    {
+      "id": "la-verne-fairplex-station",
+      "key": "la-verne-fairplex-station",
+      "name": "La Verne / Fairplex Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.0972,
+      "lon": -117.7681
+    },
+    {
+      "id": "pomona-north-station",
+      "key": "pomona-north-station",
+      "name": "Pomona North Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.094,
+      "lon": -117.7522
+    },
+    {
+      "id": "union-station-metro-b-d-lines",
+      "key": "union-station-metro-b-d-lines",
+      "name": "Union Station - Metro B & D Lines",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.056197,
+      "lon": -118.234249
+    },
+    {
+      "id": "chinatown-station",
+      "key": "chinatown-station",
+      "name": "Chinatown Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.063861,
+      "lon": -118.23584
+    },
+    {
+      "id": "lincoln-heights-cypress-park-station",
+      "key": "lincoln-heights-cypress-park-station",
+      "name": "Lincoln Heights / Cypress Park Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.080949,
+      "lon": -118.220429
+    },
+    {
+      "id": "heritage-square-arroyo-station",
+      "key": "heritage-square-arroyo-station",
+      "name": "Heritage Square / Arroyo Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.087227,
+      "lon": -118.213213
+    },
+    {
+      "id": "southwest-museum-station",
+      "key": "southwest-museum-station",
+      "name": "Southwest Museum Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.098243,
+      "lon": -118.206712
+    },
+    {
+      "id": "highland-park-station",
+      "key": "highland-park-station",
+      "name": "Highland Park Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.111179,
+      "lon": -118.192606
+    },
+    {
+      "id": "south-pasadena-station",
+      "key": "south-pasadena-station",
+      "name": "South Pasadena Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.115186,
+      "lon": -118.157886
+    },
+    {
+      "id": "fillmore-station",
+      "key": "fillmore-station",
+      "name": "Fillmore Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.133521,
+      "lon": -118.148126
+    },
+    {
+      "id": "del-mar-station",
+      "key": "del-mar-station",
+      "name": "Del Mar Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.14191,
+      "lon": -118.148214
+    },
+    {
+      "id": "memorial-park-station",
+      "key": "memorial-park-station",
+      "name": "Memorial Park Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.148356,
+      "lon": -118.147512
+    },
+    {
+      "id": "lake-station",
+      "key": "lake-station",
+      "name": "Lake Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.151806,
+      "lon": -118.13139
+    },
+    {
+      "id": "allen-station",
+      "key": "allen-station",
+      "name": "Allen Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.152417,
+      "lon": -118.114348
+    },
+    {
+      "id": "sierra-madre-villa-station",
+      "key": "sierra-madre-villa-station",
+      "name": "Sierra Madre Villa Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.147752,
+      "lon": -118.081212
+    },
+    {
+      "id": "arcadia-station",
+      "key": "arcadia-station",
+      "name": "Arcadia Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.14286,
+      "lon": -118.029199
+    },
+    {
+      "id": "monrovia-station",
+      "key": "monrovia-station",
+      "name": "Monrovia Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.133155,
+      "lon": -118.003473
+    },
+    {
+      "id": "duarte-city-of-hope-station",
+      "key": "duarte-city-of-hope-station",
+      "name": "Duarte / City of Hope Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.132518,
+      "lon": -117.96768
+    },
+    {
+      "id": "irwindale-station",
+      "key": "irwindale-station",
+      "name": "Irwindale Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.129048,
+      "lon": -117.932506
+    },
+    {
+      "id": "azusa-downtown-station",
+      "key": "azusa-downtown-station",
+      "name": "Azusa Downtown Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.135863,
+      "lon": -117.906631
+    },
+    {
+      "id": "apu-citrus-college-station",
+      "key": "apu-citrus-college-station",
+      "name": "APU / Citrus College Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.136814,
+      "lon": -117.891636
+    },
+    {
+      "id": "grand-ave-arts-bunker-hill-station",
+      "key": "grand-ave-arts-bunker-hill-station",
+      "name": "Grand Ave Arts / Bunker Hill Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.05472448,
+      "lon": -118.2515307
+    },
+    {
+      "id": "historic-broadway-station",
+      "key": "historic-broadway-station",
+      "name": "Historic Broadway Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.05215607,
+      "lon": -118.2463211
+    },
+    {
+      "id": "little-tokyo-arts-district-station",
+      "key": "little-tokyo-arts-district-station",
+      "name": "Little Tokyo / Arts District Station",
+      "aliases": [],
+      "routes": [
+        "line"
+      ],
+      "lat": 34.04884524,
+      "lon": -118.2387567
     }
   ]
 }

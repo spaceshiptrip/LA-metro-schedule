@@ -123,7 +123,7 @@ export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): 
       scheduledArrival: match.destination.arrival,
       durationSeconds: match.destination.arrival - match.origin.departure,
       directionLabel: match.trip.directionLabel,
-      toward: match.trip.headsign,
+      toward: match.trip.headsign || match.trip.directionLabel,
       realtimeStatus: "not-configured",
       source: "gtfs-static",
       stops: match.stops,

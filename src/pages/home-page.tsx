@@ -308,7 +308,7 @@ export function HomePage() {
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs font-medium">
                   <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">Scheduled</span>
-                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">GTFS static fixture</span>
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">GTFS static</span>
                 </div>
                 <details className="mt-2 rounded border border-border bg-background p-3">
                   <summary className="cursor-pointer text-sm font-medium">Stops on this trip</summary>

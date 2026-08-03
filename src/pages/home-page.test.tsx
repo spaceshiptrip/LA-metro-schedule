@@ -2,11 +2,36 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import routeFixture from "../../public/data/routes/a-line/route.fixture.json";
-import routeGenerated from "../../public/data/routes/a-line/route.generated.json";
 import stationFixture from "../../public/data/catalog/stations.fixture.json";
-import stationGenerated from "../../public/data/catalog/stations.generated.json";
-import manifestFixture from "../../public/data/manifest.json";
 import { HomePage } from "./home-page";
+
+const manifestFixture = {
+  schemaVersion: 1,
+  datasetId: "fixture-a-line-2026-08-03",
+  generatedAt: "2026-08-03T17:45:00.000Z",
+  source: {
+    id: "fixture",
+    label: "Phase 1 fixture data",
+    url: "https://gitlab.com/LACMTA/gtfs_rail/raw/master/gtfs_rail.zip",
+    retrievedAt: "2026-08-03T17:45:00.000Z",
+  },
+  serviceDateRange: {
+    start: "2026-08-03",
+    end: "2026-08-09",
+  },
+  routeCatalogPath: "data/catalog/routes.fixture.json",
+  stationCatalogPath: "data/catalog/stations.fixture.json",
+  routes: [
+    {
+      id: "801",
+      slug: "a-line",
+      shortName: "A",
+      longName: "A Line",
+      color: "0072BC",
+      dataPath: "data/routes/a-line/route.fixture.json",
+    },
+  ],
+};
 
 function renderWithRouter(initialEntries = ["/"]) {
   const router = createMemoryRouter([{ path: "/", element: <HomePage /> }], { initialEntries });
@@ -25,16 +50,8 @@ function responseForUrl(url: string) {
     return Response.json(stationFixture);
   }
 
-  if (url.endsWith("/data/catalog/stations.generated.json")) {
-    return Response.json(stationGenerated);
-  }
-
   if (url.endsWith("/data/routes/a-line/route.fixture.json")) {
     return Response.json(routeFixture);
-  }
-
-  if (url.endsWith("/data/routes/a-line/route.generated.json")) {
-    return Response.json(routeGenerated);
   }
 
   return new Response(null, { status: 404 });

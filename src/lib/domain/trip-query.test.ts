@@ -37,6 +37,23 @@ describe("findDirectTrips", () => {
     expect(results[0]?.directionLabel).toBe("Northbound");
   });
 
+  it("falls back to direction label when GTFS headsign is blank", () => {
+    const routeWithBlankHeadsign = {
+      ...route,
+      trips: [{ ...route.trips[0], headsign: "" }],
+    };
+
+    const results = findDirectTrips(routeWithBlankHeadsign, {
+      originStationKey: "del-mar",
+      destinationStationKey: "downtown-long-beach",
+      serviceDate: "2026-08-03",
+      earliestDeparture: 9 * 60 * 60,
+      maxResults: 1,
+    });
+
+    expect(results[0]?.toward).toBe("Southbound");
+  });
+
   it("excludes short-turn trips that do not reach the destination", () => {
     const results = findDirectTrips(route, {
       originStationKey: "del-mar",

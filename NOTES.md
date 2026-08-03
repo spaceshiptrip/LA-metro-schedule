@@ -509,6 +509,40 @@ Implementation issue found and fixed:
   - `public/data/routes/a-line/route.generated.json`.
 - The manifest still contains browser fetch paths like `data/catalog/stations.generated.json`.
 
+Live Metro rail GTFS issue found and fixed during local validation:
+
+- The official LA Metro rail GTFS feed for route `801` had an empty `route_short_name` value in the tested snapshot.
+- The compiler initially used that empty short name to derive the route display name and route slug.
+- That produced invalid browser data:
+  - manifest route `shortName` was an empty string;
+  - generated route slug became `line`;
+  - generated route path became `data/routes/line/route.generated.json`;
+  - Zod manifest validation rejected the empty short name.
+- The compiler now derives the display short name from `route_long_name` when `route_short_name` is blank.
+- For `Metro A Line`, the compiler derives:
+  - `shortName: "A"`;
+  - `slug: "a-line"`;
+  - route data path `data/routes/a-line/route.generated.json`.
+- The generated local `public/data` files were corrected to use the `a-line` slug and path.
+- The stray generated `public/data/routes/line` directory was removed.
+
+Additional live Metro GTFS issue found and fixed:
+
+- The tested live Metro A Line GTFS data contains blank `trip_headsign` values for many or all trips.
+- The browser schema previously required every trip `headsign` to be non-empty.
+- That could make the UI fail to load validated generated data even though the route, stops, calendar, and stop times were usable.
+- The compiler now writes a fallback headsign from `directionLabel` when `trip_headsign` is blank.
+- The browser route schema now allows an empty `headsign` for existing generated files and older data snapshots.
+- The trip query layer now falls back to `directionLabel` when the result `toward` value would otherwise be blank.
+- The result badge text was changed from `GTFS static fixture` to `GTFS static` because current UI data may be generated from either the synthetic fixture or live Metro GTFS.
+
+Frontend test isolation issue found and fixed:
+
+- Home page tests previously coupled themselves to the current checked-in `public/data/manifest.json`.
+- After live generated data replaced the fixture manifest, those tests could accidentally load generated paths while still expecting fixture station/trip behavior.
+- The Home page tests now use an inline fixture manifest that points at fixture catalogs and fixture route data.
+- This keeps tests deterministic regardless of whether `public/data/manifest.json` currently contains synthetic fixture output or live Metro-generated output.
+
 Generated output from the fixture CLI test:
 
 ```text
