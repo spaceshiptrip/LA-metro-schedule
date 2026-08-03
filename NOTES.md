@@ -162,6 +162,7 @@ Implemented before the current branch:
 Additional work now implemented on `phase-2-query-core`:
 
 - `serviceWindows` added to compiled route data so service can be evaluated by explicit active dates instead of only weekday/weekend category.
+- Each compiled trip now carries exact `serviceDates` derived from GTFS calendar rules. Query logic filters trips by exact date rather than only broad weekday/Saturday/Sunday category, because real GTFS service IDs can represent arbitrary date sets.
 - Structured query outcomes added:
   - `ok`;
   - `outside-coverage`;
@@ -208,6 +209,7 @@ Tests currently cover:
 - no direct trip on active service date;
 - no later trip after the selected time;
 - Home page fixture search interaction;
+- Home page result cards display service date, start station, end station, and collapsed stop details;
 - Home page stale-result clearing when search criteria change;
 - Home page URL update after submitted search;
 - Home page shared URL restore and auto-search;
@@ -243,15 +245,17 @@ Implemented:
 
 Result cards currently show:
 
+- service date;
 - scheduled departure time;
 - scheduled arrival time;
-- origin station name;
-- destination station name;
+- start/origin station name and scheduled start time;
+- end/destination station name and scheduled end time;
 - duration;
 - line and direction;
 - terminal/headsign;
 - scheduled badge;
 - GTFS static fixture badge.
+- collapsed stop details, expandable by the user, showing the matched origin-to-destination stop sequence with stop names and times.
 
 The user explicitly requested that final/polished result cards show the start station and end station. That has been implemented in the current branch and is now also reflected in section 15.3.
 
@@ -347,9 +351,8 @@ Future map and real-time visualization goals:
 
 The app does not yet:
 
-- download Metro static rail GTFS;
-- parse GTFS ZIP files;
-- compile real LA Metro route, station, trip, stop-time, calendar, or calendar-date data;
+- run the Metro static rail GTFS download against the live URL in this branch;
+- validate generated output from the full live Metro rail GTFS feed;
 - parse the PDF timetable;
 - publish generated content-hashed JSON shards;
 - run scheduled data refreshes that commit generated data;
@@ -382,6 +385,128 @@ The next useful Phase 2 tasks are:
 
 After Phase 2 is stable, start Phase 4 and Phase 5 together in a dedicated branch because the GTFS parser and compiler need to be validated against the same generated data contract.
 
+## In progress: Phase 4 and Phase 5 GTFS ingestion/compiler
+
+The `phase-4-gtfs-ingestion` branch has started the static GTFS ingestion path.
+
+Implemented:
+
+- Python GTFS row models for routes, stops, trips, stop times, calendars, and calendar date exceptions.
+- GTFS CSV parser using the Python standard library.
+- Required-file validation for:
+  - `routes.txt`;
+  - `stops.txt`;
+  - `trips.txt`;
+  - `stop_times.txt`;
+  - `calendar.txt`.
+- Optional parsing for `calendar_dates.txt`.
+- GTFS compiler that emits the current browser static-data contract:
+  - `manifest.json`;
+  - generated route catalog;
+  - generated station catalog;
+  - generated route data.
+- CLI entry point:
+  - `python3 -m scripts.gtfs.main --input-dir ... --output ...`;
+  - `python3 -m scripts.gtfs.main --zip ... --output ...`;
+  - `python3 -m scripts.gtfs.main --url ... --output ...`.
+- Safe ZIP extraction with ZIP-slip path protection.
+- URL and local ZIP source support.
+- SHA-256 source provenance for ZIP and URL inputs.
+- Atomic text writes for generated JSON.
+- Minimal synthetic GTFS fixture under `fixtures/gtfs/minimal-valid`.
+- Python unit tests for:
+  - parsing the minimal feed;
+  - compiling the browser contract;
+  - writing generated files;
+  - missing required-file failures;
+  - safe ZIP extraction;
+  - ZIP-slip rejection.
+- `npm run check` now includes Python GTFS tests through `npm run test:python`.
+
+Python environment status:
+
+- The current GTFS parser/compiler intentionally uses only the Python standard library.
+- No `pip install` is required for the current Phase 4/5 slice.
+- The code was tested with the system `python3` command available in the local shell.
+- A project virtual environment is still recommended as best practice before adding Python dependencies.
+- The future PDF parser, XLSX export, Google Sheets integration, richer validation tooling, or code-quality tooling may require packages such as:
+  - `pdfplumber`;
+  - `openpyxl`;
+  - `google-api-python-client`;
+  - `pytest`;
+  - `ruff`;
+  - `mypy`.
+- When those dependencies are introduced, pin them in `scripts/requirements.txt` or move to a structured `pyproject.toml` dependency setup before relying on them in CI.
+- Do not commit `.venv/`; it is ignored by `.gitignore`.
+
+Recommended local virtual environment setup:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
+
+At the current stage, after activating the virtual environment, no package install is necessary to run the GTFS parser/compiler tests.
+
+Commands tested for this GTFS implementation:
+
+```bash
+python3 -m unittest discover -s tests
+python3 -m scripts.gtfs.main --input-dir fixtures/gtfs/minimal-valid --output /tmp/la-metro-gtfs-output
+npm run check
+```
+
+What those commands verify:
+
+- `python3 -m unittest discover -s tests` verifies the Python parser, compiler, safe ZIP extraction, and generated contract behavior.
+- `python3 -m scripts.gtfs.main --input-dir fixtures/gtfs/minimal-valid --output /tmp/la-metro-gtfs-output` verifies the CLI can compile an extracted GTFS directory into static JSON files.
+- `npm run check` verifies the combined project:
+  - ESLint;
+  - TypeScript typecheck;
+  - Vitest frontend/domain tests;
+  - Python unittest discovery;
+  - Vite production build.
+
+Generated output from the fixture CLI test:
+
+```text
+/tmp/la-metro-gtfs-output/manifest.json
+/tmp/la-metro-gtfs-output/data/catalog/routes.generated.json
+/tmp/la-metro-gtfs-output/data/catalog/stations.generated.json
+/tmp/la-metro-gtfs-output/data/routes/a-line/route.generated.json
+```
+
+Current Python modules and responsibilities:
+
+- `scripts/gtfs/models.py`: dataclass row models for the subset of GTFS currently parsed.
+- `scripts/gtfs/parse.py`: CSV parsing and required-file validation.
+- `scripts/gtfs/compile.py`: conversion from parsed GTFS rows into the browser static-data contract.
+- `scripts/gtfs/download.py`: ZIP download and safe extraction helpers.
+- `scripts/gtfs/main.py`: CLI entry point.
+- `scripts/shared/atomic_write.py`: atomic text writes for generated files.
+- `scripts/shared/hashing.py`: SHA-256 file hashing for source provenance.
+
+Current generated-data behavior:
+
+- The compiler writes deterministic `.generated.json` filenames.
+- It does not yet write content-hashed filenames.
+- It writes `source.sha256` only when compiling from a ZIP path or downloaded URL, because an already extracted `--input-dir` does not provide a canonical source archive to hash.
+- It records `source.url` and `source.retrievedAt` in the manifest.
+- It computes service coverage from active GTFS calendar dates.
+- It emits `serviceWindows` by broad service category for UI diagnostics and high-level availability.
+- It also emits exact `serviceDates` per trip so the browser query engine does not rely only on weekday/Saturday/Sunday categories.
+
+Important current limitations:
+
+- The live Metro rail GTFS ZIP has not been downloaded or compiled during this branch yet.
+- The public app is still loading the existing fixture JSON in `public/data`, not generated live Metro data.
+- The compiler currently targets one route ID at a time, defaulting to `801`.
+- Route/station grouping is intentionally conservative and may need refinement after inspecting the real Metro stop hierarchy.
+- Shapes, transfers, fare data, alerts, and real-time feeds are not compiled yet.
+- Generated filenames are deterministic but not content-hashed yet.
+- The scheduled GitHub Actions refresh workflow has not been connected to the compiler yet.
+
 ---
 
 # 0. Instructions to Codex CLI
@@ -403,6 +528,17 @@ Before making large changes:
 Prefer small commits organized by phase. Never commit credentials, OAuth refresh tokens, Google service-account JSON, API keys, cookies, or downloaded private files.
 
 The application must remain usable as a static GitHub Pages site. Every browser feature must work after a normal Vite production build without a backend process.
+
+For every future upgrade, change, design decision, implementation batch, bug fix, or polish pass, update this `NOTES.md` file in the same branch. The notes must capture:
+
+- what changed;
+- why it changed;
+- current limitations;
+- validation performed;
+- what remains unfinished;
+- any new user-facing behavior or future requirement discovered during the work.
+
+Do not rely on chat history as the only record of project decisions.
 
 ---
 

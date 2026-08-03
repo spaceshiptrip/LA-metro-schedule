@@ -76,6 +76,7 @@ export interface StopTime {
 export interface Trip {
   tripId: string;
   serviceCategory: ServiceCategory;
+  serviceDates: ServiceDate[];
   directionId: DirectionId;
   directionLabel: string;
   headsign: string;

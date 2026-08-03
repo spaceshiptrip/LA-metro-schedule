@@ -12,9 +12,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "data:gtfs": "python -m scripts.gtfs.main --output public/data",
-    "data:pdf": "python -m scripts.pdf.main",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "data:gtfs": "python3 -m scripts.gtfs.main",
+    "data:pdf": "python3 -m scripts.pdf.main",
+    "test:python": "python3 -m unittest discover -s tests",
+    "check": "npm run lint && npm run typecheck && npm test && npm run test:python && npm run build"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.11",

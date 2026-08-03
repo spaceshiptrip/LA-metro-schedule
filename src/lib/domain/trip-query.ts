@@ -22,6 +22,7 @@ export interface JourneyResult {
   toward: string;
   realtimeStatus: "not-configured";
   source: "gtfs-static";
+  stops: StopTime[];
 }
 
 export type JourneyQueryEmptyReason =
@@ -47,6 +48,7 @@ interface MatchedTrip {
   trip: Trip;
   origin: StopTime;
   destination: StopTime;
+  stops: StopTime[];
 }
 
 function isWithinCoverage(route: CompiledRouteData, serviceDate: ServiceDate) {
@@ -82,27 +84,30 @@ function findStationPair(trip: Trip, originStationKey: string, destinationStatio
     return null;
   }
 
-  const destination = trip.stopTimes
+  const destinationOffset = trip.stopTimes
     .slice(originIndex + 1)
-    .find((stopTime) => stopTime.stationKey === destinationStationKey && allowsDropOff(stopTime));
+    .findIndex((stopTime) => stopTime.stationKey === destinationStationKey && allowsDropOff(stopTime));
 
-  if (!destination) {
+  if (destinationOffset < 0) {
     return null;
   }
+
+  const destinationIndex = originIndex + 1 + destinationOffset;
+  const destination = trip.stopTimes[destinationIndex];
 
   return {
     trip,
     origin: trip.stopTimes[originIndex],
     destination,
+    stops: trip.stopTimes.slice(originIndex, destinationIndex + 1),
   };
 }
 
 export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): JourneyResult[] {
-  const serviceCategory = serviceCategoryForDate(query.serviceDate);
   const maxResults = query.maxResults ?? 5;
 
   return route.trips
-    .filter((trip) => trip.serviceCategory === serviceCategory)
+    .filter((trip) => trip.serviceDates.includes(query.serviceDate))
     .map((trip) => findStationPair(trip, query.originStationKey, query.destinationStationKey))
     .filter((match): match is MatchedTrip => match !== null)
     .filter((match) => match.origin.departure >= query.earliestDeparture)
@@ -121,6 +126,7 @@ export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): 
       toward: match.trip.headsign,
       realtimeStatus: "not-configured",
       source: "gtfs-static",
+      stops: match.stops,
     }));
 }
 
@@ -143,9 +149,8 @@ export function queryDirectTrips(route: CompiledRouteData, query: JourneyQuery):
     return { status: "empty", reason: "no-service-on-date", results: [] };
   }
 
-  const serviceCategory = serviceCategoryForDate(query.serviceDate);
   const directTripsForDate = route.trips
-    .filter((trip) => trip.serviceCategory === serviceCategory)
+    .filter((trip) => trip.serviceDates.includes(query.serviceDate))
     .map((trip) => findStationPair(trip, query.originStationKey, query.destinationStationKey))
     .filter((match): match is MatchedTrip => match !== null);
 

@@ -23,6 +23,7 @@
     {
       "tripId": "fixture-a-line-southbound-0907",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 1,
       "directionLabel": "Southbound",
       "headsign": "Downtown Long Beach",
@@ -50,6 +51,7 @@
     {
       "tripId": "fixture-a-line-southbound-0937",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 1,
       "directionLabel": "Southbound",
       "headsign": "Downtown Long Beach",
@@ -77,6 +79,7 @@
     {
       "tripId": "fixture-a-line-northbound-0900",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 0,
       "directionLabel": "Northbound",
       "headsign": "APU/Citrus College",
@@ -104,6 +107,7 @@
     {
       "tripId": "fixture-a-line-short-turn-1007",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 1,
       "directionLabel": "Southbound",
       "headsign": "7th Street/Metro Center",
@@ -125,6 +129,7 @@
     {
       "tripId": "fixture-a-line-skipped-dropoff-1107",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 1,
       "directionLabel": "Southbound",
       "headsign": "Downtown Long Beach",
@@ -153,6 +158,7 @@
     {
       "tripId": "fixture-a-line-overnight-2355",
       "serviceCategory": "weekday",
+      "serviceDates": ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07"],
       "directionId": 1,
       "directionLabel": "Southbound",
       "headsign": "Downtown Long Beach",

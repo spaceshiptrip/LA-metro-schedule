@@ -19,6 +19,11 @@ describe("findDirectTrips", () => {
       "fixture-a-line-southbound-0907",
       "fixture-a-line-southbound-0937",
     ]);
+    expect(results[0].stops.map((stop) => stop.stationKey)).toEqual([
+      "del-mar",
+      "7th-street-metro-center",
+      "downtown-long-beach",
+    ]);
   });
 
   it("supports reverse direction trips", () => {

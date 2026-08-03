@@ -47,14 +47,18 @@ describe("HomePage", () => {
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await screen.findByText("3 trips found");
-    expect(await screen.findAllByText("Del Mar to Downtown Long Beach")).toHaveLength(3);
+    expect(await screen.findAllByText(/Start:/)).toHaveLength(3);
+    expect(await screen.findAllByText(/End:/)).toHaveLength(3);
+    expect(await screen.findAllByText("Stops on this trip")).toHaveLength(3);
+    expect(screen.getAllByText("Mon, Aug 3, 2026")).toHaveLength(3);
+    expect(screen.getAllByText("Stops on this trip")[0].closest("details")).not.toHaveAttribute("open");
 
     fireEvent.change(screen.getByLabelText(/earliest time/i), { target: { value: "10:00" } });
 
     await waitFor(() => {
       expect(screen.getByText("Search criteria changed")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Del Mar to Downtown Long Beach")).not.toBeInTheDocument();
+    expect(screen.queryByText("Stops on this trip")).not.toBeInTheDocument();
   });
 
   it("updates the URL after a submitted search", async () => {
@@ -74,6 +78,7 @@ describe("HomePage", () => {
     renderWithRouter(["/?from=downtown-long-beach&to=del-mar&date=2026-08-03&after=09%3A00"]);
 
     await screen.findByText("1 trip found");
-    expect(screen.getByText("Downtown Long Beach to Del Mar")).toBeInTheDocument();
+    expect(screen.getByText(/Start:/).parentElement).toHaveTextContent("Downtown Long Beach");
+    expect(screen.getByText(/End:/).parentElement).toHaveTextContent("Del Mar");
   });
 });
