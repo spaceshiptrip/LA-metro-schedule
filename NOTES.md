@@ -209,6 +209,8 @@ Tests currently cover:
 - no later trip after the selected time;
 - Home page fixture search interaction;
 - Home page stale-result clearing when search criteria change;
+- Home page URL update after submitted search;
+- Home page shared URL restore and auto-search;
 - schema acceptance for the expanded route fixture.
 
 Validation performed after the Phase 2 branch changes:
@@ -231,6 +233,9 @@ Implemented:
 - Service date input.
 - Earliest time input.
 - Search button.
+- Submitted searches update the hash URL with `from`, `to`, `date`, and `after` query parameters.
+- Loading a hash URL with valid search parameters restores and runs that search after fixture data loads.
+- Invalid URL parameters are ignored individually rather than crashing the page.
 - Result cards.
 - Result status text.
 - Empty-state messages based on structured query reasons.

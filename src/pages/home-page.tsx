@@ -1,9 +1,15 @@
 import { ArrowRightLeft, CalendarDays, Clock, Search } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button } from "../components/ui/button";
 import { loadCompiledRoute, loadManifest, loadStationCatalog } from "../lib/api/static-data-client";
 import { formatDuration, formatServiceTime, parseClockTime } from "../lib/domain/service-time";
-import { queryDirectTrips, type JourneyQueryEmptyReason, type JourneyResult } from "../lib/domain/trip-query";
+import {
+  queryDirectTrips,
+  type JourneyQueryEmptyReason,
+  type JourneyQueryOutcome,
+  type JourneyResult,
+} from "../lib/domain/trip-query";
 import type { CompiledRouteData, Manifest, ServiceDate, Station } from "../lib/domain/types";
 
 interface HomeData {
@@ -32,15 +38,39 @@ const emptyReasonLabels: Record<JourneyQueryEmptyReason, string> = {
   "no-trip-after-time": "Direct fixture trips exist, but none depart after the selected time.",
 };
 
+function isServiceDate(value: string | null): value is ServiceDate {
+  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+}
+
+function isClockTime(value: string | null): value is string {
+  return Boolean(value && /^\d{2}:\d{2}$/.test(value));
+}
+
+function readInitialSearch(searchParams: URLSearchParams) {
+  const dateParam = searchParams.get("date");
+  const afterParam = searchParams.get("after");
+
+  return {
+    originStationKey: searchParams.get("from") ?? "del-mar",
+    destinationStationKey: searchParams.get("to") ?? "downtown-long-beach",
+    serviceDate: isServiceDate(dateParam) ? dateParam : todayInLosAngeles(),
+    earliestTime: isClockTime(afterParam) ? afterParam : "09:00",
+    shouldAutoSearch: Boolean(searchParams.get("from") || searchParams.get("to") || searchParams.get("date") || searchParams.get("after")),
+  };
+}
+
 export function HomePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [initialSearch] = useState(() => readInitialSearch(searchParams));
   const [data, setData] = useState<HomeData | null>(null);
-  const [originStationKey, setOriginStationKey] = useState("del-mar");
-  const [destinationStationKey, setDestinationStationKey] = useState("downtown-long-beach");
-  const [serviceDate, setServiceDate] = useState<ServiceDate>(todayInLosAngeles());
-  const [earliestTime, setEarliestTime] = useState("09:00");
+  const [originStationKey, setOriginStationKey] = useState(initialSearch.originStationKey);
+  const [destinationStationKey, setDestinationStationKey] = useState(initialSearch.destinationStationKey);
+  const [serviceDate, setServiceDate] = useState<ServiceDate>(initialSearch.serviceDate);
+  const [earliestTime, setEarliestTime] = useState(initialSearch.earliestTime);
   const [results, setResults] = useState<JourneyResult[]>([]);
   const [status, setStatus] = useState("Loading schedule data");
   const [hasSearched, setHasSearched] = useState(false);
+  const [hasLoadedSharedSearch, setHasLoadedSharedSearch] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -78,6 +108,35 @@ export function HomePage() {
   );
   const canSearch = Boolean(data) && originStationKey !== destinationStationKey;
 
+  function applyOutcome(outcome: JourneyQueryOutcome) {
+    setResults(outcome.results);
+    setHasSearched(true);
+    setStatus(
+      outcome.status === "ok"
+        ? `${outcome.results.length} trip${outcome.results.length === 1 ? "" : "s"} found`
+        : emptyReasonLabels[outcome.reason],
+    );
+  }
+
+  const runSearch = useCallback((route: CompiledRouteData) => {
+    return queryDirectTrips(route, {
+      originStationKey,
+      destinationStationKey,
+      serviceDate,
+      earliestDeparture: parseClockTime(earliestTime),
+      maxResults: 5,
+    });
+  }, [destinationStationKey, earliestTime, originStationKey, serviceDate]);
+
+  useEffect(() => {
+    if (!data || hasLoadedSharedSearch || !initialSearch.shouldAutoSearch) {
+      return;
+    }
+
+    applyOutcome(runSearch(data.route));
+    setHasLoadedSharedSearch(true);
+  }, [data, hasLoadedSharedSearch, initialSearch.shouldAutoSearch, runSearch]);
+
   function clearPreviousSearch() {
     if (hasSearched) {
       setResults([]);
@@ -101,21 +160,16 @@ export function HomePage() {
       return;
     }
 
-    const outcome = queryDirectTrips(data.route, {
-      originStationKey,
-      destinationStationKey,
-      serviceDate,
-      earliestDeparture: parseClockTime(earliestTime),
-      maxResults: 5,
+    const outcome = runSearch(data.route);
+
+    setSearchParams({
+      from: originStationKey,
+      to: destinationStationKey,
+      date: serviceDate,
+      after: earliestTime,
     });
 
-    setResults(outcome.results);
-    setHasSearched(true);
-    setStatus(
-      outcome.status === "ok"
-        ? `${outcome.results.length} trip${outcome.results.length === 1 ? "" : "s"} found`
-        : emptyReasonLabels[outcome.reason],
-    );
+    applyOutcome(outcome);
   }
 
   return (

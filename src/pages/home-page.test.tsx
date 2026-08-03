@@ -1,9 +1,18 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import routeFixture from "../../public/data/routes/a-line/route.fixture.json";
 import stationFixture from "../../public/data/catalog/stations.fixture.json";
 import manifestFixture from "../../public/data/manifest.json";
 import { HomePage } from "./home-page";
+
+function renderWithRouter(initialEntries = ["/"]) {
+  const router = createMemoryRouter([{ path: "/", element: <HomePage /> }], { initialEntries });
+
+  render(<RouterProvider router={router} />);
+
+  return router;
+}
 
 function responseForUrl(url: string) {
   if (url.endsWith("/data/manifest.json")) {
@@ -31,7 +40,7 @@ describe("HomePage", () => {
   });
 
   it("searches fixture trips and clears stale results when criteria change", async () => {
-    render(<HomePage />);
+    renderWithRouter();
 
     await screen.findByText("Schedule fixture loaded");
 
@@ -46,5 +55,25 @@ describe("HomePage", () => {
       expect(screen.getByText("Search criteria changed")).toBeInTheDocument();
     });
     expect(screen.queryByText("Del Mar to Downtown Long Beach")).not.toBeInTheDocument();
+  });
+
+  it("updates the URL after a submitted search", async () => {
+    const router = renderWithRouter();
+
+    await screen.findByText("Schedule fixture loaded");
+
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+
+    await screen.findByText("3 trips found");
+    expect(router.state.location.search).toBe(
+      "?from=del-mar&to=downtown-long-beach&date=2026-08-03&after=09%3A00",
+    );
+  });
+
+  it("loads and runs a shared search URL", async () => {
+    renderWithRouter(["/?from=downtown-long-beach&to=del-mar&date=2026-08-03&after=09%3A00"]);
+
+    await screen.findByText("1 trip found");
+    expect(screen.getByText("Downtown Long Beach to Del Mar")).toBeInTheDocument();
   });
 });
