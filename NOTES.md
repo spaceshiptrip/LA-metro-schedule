@@ -390,6 +390,12 @@ The next useful Phase 2 tasks are:
 5. Add tests for exact-boundary behavior at coverage start/end dates.
 6. Decide whether `serviceWindows` should remain in the compiled route contract or be replaced by a more GTFS-like calendar structure during Phase 5.
 7. Improve Home page state so changing form inputs after a search either clears stale results or clearly labels them as previous results.
+8. Improve the origin and destination inputs so the user can type a station/stop name and select from autocomplete results instead of manually scanning a long dropdown list.
+   - Use a searchable combobox-style control rather than a plain `<select>`.
+   - Support keyboard navigation, mouse selection, and filtering by station name and aliases.
+   - Keep the selected value as the stable station key in the URL query params.
+   - Handle invalid typed text without crashing or submitting an unknown station key.
+   - This becomes more important as generated GTFS data expands from the small fixture to all A Line stops and eventually bus stops.
 
 After Phase 2 is stable, start Phase 4 and Phase 5 together in a dedicated branch because the GTFS parser and compiler need to be validated against the same generated data contract.
 
