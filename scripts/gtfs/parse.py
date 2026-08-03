@@ -75,6 +75,7 @@ def parse_feed(feed_dir: Path) -> GtfsFeed:
             route_id=_require(row, "route_id", "routes.txt"),
             route_short_name=row.get("route_short_name", ""),
             route_long_name=row.get("route_long_name", ""),
+            route_type=_optional_int(row.get("route_type")),
             route_color=row.get("route_color") or None,
         )
         for row in _read_rows(feed_dir, "routes.txt")

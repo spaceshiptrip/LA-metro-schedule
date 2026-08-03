@@ -27,6 +27,7 @@ const manifestFixture = {
       slug: "a-line",
       shortName: "A",
       longName: "A Line",
+      routeType: 0,
       color: "0072BC",
       dataPath: "data/routes/a-line/route.fixture.json",
     },
@@ -74,6 +75,9 @@ describe("HomePage", () => {
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await screen.findByText("3 trips found");
+    expect(await screen.findAllByText("Rail")).toHaveLength(6);
+    expect(await screen.findAllByText("Direct trip")).toHaveLength(3);
+    expect(await screen.findAllByText("Line details")).toHaveLength(3);
     expect(await screen.findAllByText(/Start:/)).toHaveLength(3);
     expect(await screen.findAllByText(/End:/)).toHaveLength(3);
     expect(await screen.findAllByText("Stops on this trip")).toHaveLength(3);

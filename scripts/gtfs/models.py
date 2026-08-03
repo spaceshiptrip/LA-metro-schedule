@@ -10,6 +10,7 @@ class Route:
     route_id: str
     route_short_name: str
     route_long_name: str
+    route_type: int | None
     route_color: str | None
 
 

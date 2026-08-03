@@ -246,6 +246,9 @@ Implemented:
 Result cards currently show:
 
 - service date;
+- route line letter/number;
+- route mode label, currently derived from GTFS `route_type`;
+- route long name;
 - scheduled departure time;
 - scheduled arrival time;
 - start/origin station name and scheduled start time;
@@ -254,10 +257,15 @@ Result cards currently show:
 - line and direction;
 - terminal/headsign;
 - scheduled badge;
-- GTFS static fixture badge.
+- GTFS static badge.
+- direct-trip or transfer-count badge;
+- trip ID badge;
+- line details block showing the segment route, mode, start/end stations, and segment times.
 - collapsed stop details, expandable by the user, showing the matched origin-to-destination stop sequence with stop names and times.
 
 The user explicitly requested that final/polished result cards show the start station and end station. That has been implemented in the current branch and is now also reflected in section 15.3.
+
+The user also requested route line/number and transfer line details in result cards. The current app only supports direct trips, so no transfer options are fabricated. The result model now includes a `segments` array and `transferCount`. Direct trips emit one segment and `transferCount: 0`. Future itinerary routing can return multiple segments for bus, rail, Metrolink, Bee Line / Beeline, or other agencies without redesigning the card model.
 
 ## Current visual asset decisions
 
@@ -568,6 +576,14 @@ Current generated-data behavior:
 - It does not yet write content-hashed filenames.
 - When `--output public/data` is used, files are written under `public/data/manifest.json`, `public/data/catalog/...`, and `public/data/routes/...`.
 - Manifest paths still include the deployed URL prefix `data/...`, for example `data/catalog/stations.generated.json`, because Vite serves `public/data` at `/data`.
+- Route summaries now preserve GTFS `route_type` as optional `routeType`.
+- The UI maps `routeType` to a broad mode label:
+  - `0`, `1`, and `2` currently display as rail-style modes;
+  - `3` and `11` display as bus;
+  - `4` displays as ferry;
+  - `12` displays as monorail;
+  - unknown or missing values display as generic transit.
+- The current A Line fixture and generated local data are marked with `routeType: 0`.
 - It writes `source.sha256` only when compiling from a ZIP path or downloaded URL, because an already extracted `--input-dir` does not provide a canonical source archive to hash.
 - It records `source.url` and `source.retrievedAt` in the manifest.
 - It computes service coverage from active GTFS calendar dates.

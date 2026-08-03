@@ -150,6 +150,9 @@ def route_summary(route: Route, route_slug: str) -> dict[str, object]:
         "longName": route.route_long_name,
     }
 
+    if route.route_type is not None:
+        summary["routeType"] = route.route_type
+
     if route.route_color:
         summary["color"] = route.route_color
 

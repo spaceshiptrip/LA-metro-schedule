@@ -5,6 +5,7 @@ export interface RouteSummary {
   slug: string;
   shortName: string;
   longName: string;
+  routeType?: number;
   color?: string;
 }
 

@@ -19,6 +19,20 @@ describe("findDirectTrips", () => {
       "fixture-a-line-southbound-0907",
       "fixture-a-line-southbound-0937",
     ]);
+    expect(results[0]).toMatchObject({
+      routeId: "801",
+      routeShortName: "A",
+      routeLongName: "A Line",
+      routeMode: "Rail",
+      transferCount: 0,
+    });
+    expect(results[0].segments).toHaveLength(1);
+    expect(results[0].segments[0]).toMatchObject({
+      routeShortName: "A",
+      routeMode: "Rail",
+      originStationKey: "del-mar",
+      destinationStationKey: "downtown-long-beach",
+    });
     expect(results[0].stops.map((stop) => stop.stationKey)).toEqual([
       "del-mar",
       "7th-street-metro-center",

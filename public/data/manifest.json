@@ -21,6 +21,7 @@
       "slug": "a-line",
       "shortName": "A",
       "longName": "Metro A Line",
+      "routeType": 0,
       "color": "0072BC",
       "dataPath": "data/routes/a-line/route.generated.json"
     }

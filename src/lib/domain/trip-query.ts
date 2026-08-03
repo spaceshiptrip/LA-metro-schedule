@@ -11,6 +11,12 @@ export interface JourneyQuery {
 
 export interface JourneyResult {
   routeSlug: string;
+  routeId: string;
+  routeShortName: string;
+  routeLongName: string;
+  routeColor?: string;
+  routeType?: number;
+  routeMode: string;
   tripId: string;
   serviceDate: ServiceDate;
   originStationKey: string;
@@ -22,6 +28,25 @@ export interface JourneyResult {
   toward: string;
   realtimeStatus: "not-configured";
   source: "gtfs-static";
+  stops: StopTime[];
+  segments: JourneySegment[];
+  transferCount: number;
+}
+
+export interface JourneySegment {
+  routeSlug: string;
+  routeId: string;
+  routeShortName: string;
+  routeLongName: string;
+  routeColor?: string;
+  routeType?: number;
+  routeMode: string;
+  originStationKey: string;
+  destinationStationKey: string;
+  scheduledDeparture: number;
+  scheduledArrival: number;
+  directionLabel: string;
+  toward: string;
   stops: StopTime[];
 }
 
@@ -103,6 +128,27 @@ function findStationPair(trip: Trip, originStationKey: string, destinationStatio
   };
 }
 
+export function modeLabelForRouteType(routeType: number | undefined) {
+  switch (routeType) {
+    case 0:
+      return "Rail";
+    case 1:
+      return "Metro rail";
+    case 2:
+      return "Rail";
+    case 3:
+      return "Bus";
+    case 4:
+      return "Ferry";
+    case 11:
+      return "Bus";
+    case 12:
+      return "Monorail";
+    default:
+      return "Transit";
+  }
+}
+
 export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): JourneyResult[] {
   const maxResults = query.maxResults ?? 5;
 
@@ -113,21 +159,50 @@ export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): 
     .filter((match) => match.origin.departure >= query.earliestDeparture)
     .sort((left, right) => left.origin.departure - right.origin.departure)
     .slice(0, maxResults)
-    .map((match) => ({
-      routeSlug: route.slug,
-      tripId: match.trip.tripId,
-      serviceDate: query.serviceDate,
-      originStationKey: query.originStationKey,
-      destinationStationKey: query.destinationStationKey,
-      scheduledDeparture: match.origin.departure,
-      scheduledArrival: match.destination.arrival,
-      durationSeconds: match.destination.arrival - match.origin.departure,
-      directionLabel: match.trip.directionLabel,
-      toward: match.trip.headsign || match.trip.directionLabel,
-      realtimeStatus: "not-configured",
-      source: "gtfs-static",
-      stops: match.stops,
-    }));
+    .map((match) => {
+      const toward = match.trip.headsign || match.trip.directionLabel;
+      const routeMode = modeLabelForRouteType(route.routeType);
+      const segment: JourneySegment = {
+        routeSlug: route.slug,
+        routeId: route.id,
+        routeShortName: route.shortName,
+        routeLongName: route.longName,
+        routeColor: route.color,
+        routeType: route.routeType,
+        routeMode,
+        originStationKey: query.originStationKey,
+        destinationStationKey: query.destinationStationKey,
+        scheduledDeparture: match.origin.departure,
+        scheduledArrival: match.destination.arrival,
+        directionLabel: match.trip.directionLabel,
+        toward,
+        stops: match.stops,
+      };
+
+      return {
+        routeSlug: route.slug,
+        routeId: route.id,
+        routeShortName: route.shortName,
+        routeLongName: route.longName,
+        routeColor: route.color,
+        routeType: route.routeType,
+        routeMode,
+        tripId: match.trip.tripId,
+        serviceDate: query.serviceDate,
+        originStationKey: query.originStationKey,
+        destinationStationKey: query.destinationStationKey,
+        scheduledDeparture: match.origin.departure,
+        scheduledArrival: match.destination.arrival,
+        durationSeconds: match.destination.arrival - match.origin.departure,
+        directionLabel: match.trip.directionLabel,
+        toward,
+        realtimeStatus: "not-configured" as const,
+        source: "gtfs-static" as const,
+        stops: match.stops,
+        segments: [segment],
+        transferCount: 0,
+      };
+    });
 }
 
 export function queryDirectTrips(route: CompiledRouteData, query: JourneyQuery): JourneyQueryOutcome {

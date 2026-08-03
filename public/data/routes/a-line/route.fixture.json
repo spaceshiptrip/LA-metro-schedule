@@ -4,6 +4,7 @@
   "slug": "a-line",
   "shortName": "A",
   "longName": "A Line",
+  "routeType": 0,
   "color": "0072BC",
   "serviceDateRange": {
     "start": "2026-08-03",
