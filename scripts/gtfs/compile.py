@@ -291,11 +291,17 @@ def compile_route(
 
 
 def write_compiled_dataset(compiled: dict[str, object], output_dir: Path) -> None:
+    def output_relative_path(path: object) -> str:
+        if not isinstance(path, str):
+            raise GtfsCompileError(f"Expected generated path to be a string: {path}")
+
+        return path.removeprefix("data/")
+
     payloads = {
         "manifest.json": compiled["manifest"],
-        compiled["route_catalog_path"]: compiled["route_catalog"],
-        compiled["station_catalog_path"]: compiled["station_catalog"],
-        compiled["route_data_path"]: compiled["route_data"],
+        output_relative_path(compiled["route_catalog_path"]): compiled["route_catalog"],
+        output_relative_path(compiled["station_catalog_path"]): compiled["station_catalog"],
+        output_relative_path(compiled["route_data_path"]): compiled["route_data"],
     }
 
     for relative_path, payload in payloads.items():

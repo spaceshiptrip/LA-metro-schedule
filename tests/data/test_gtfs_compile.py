@@ -60,7 +60,7 @@ class GtfsCompileTest(unittest.TestCase):
             write_compiled_dataset(compiled, output_dir)
 
             manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
-            route = json.loads((output_dir / "data/routes/a-line/route.generated.json").read_text(encoding="utf-8"))
+            route = json.loads((output_dir / "routes/a-line/route.generated.json").read_text(encoding="utf-8"))
 
         self.assertEqual(manifest["routeCatalogPath"], "data/catalog/routes.generated.json")
         self.assertEqual(route["trips"][0]["tripId"], "fixture-a-line-northbound-0900")

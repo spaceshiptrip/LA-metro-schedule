@@ -2,7 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import routeFixture from "../../public/data/routes/a-line/route.fixture.json";
+import routeGenerated from "../../public/data/routes/a-line/route.generated.json";
 import stationFixture from "../../public/data/catalog/stations.fixture.json";
+import stationGenerated from "../../public/data/catalog/stations.generated.json";
 import manifestFixture from "../../public/data/manifest.json";
 import { HomePage } from "./home-page";
 
@@ -23,8 +25,16 @@ function responseForUrl(url: string) {
     return Response.json(stationFixture);
   }
 
+  if (url.endsWith("/data/catalog/stations.generated.json")) {
+    return Response.json(stationGenerated);
+  }
+
   if (url.endsWith("/data/routes/a-line/route.fixture.json")) {
     return Response.json(routeFixture);
+  }
+
+  if (url.endsWith("/data/routes/a-line/route.generated.json")) {
+    return Response.json(routeGenerated);
   }
 
   return new Response(null, { status: 404 });

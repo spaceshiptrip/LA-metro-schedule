@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "id": "801",
+  "slug": "a-line",
+  "shortName": "A",
+  "longName": "A Line",
+  "color": "0072BC",
+  "serviceDateRange": {
+    "start": "2026-08-03",
+    "end": "2026-08-08"
+  },
+  "serviceWindows": [
+    {
+      "category": "saturday",
+      "dates": [
+        "2026-08-08"
+      ]
+    },
+    {
+      "category": "weekday",
+      "dates": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ]
+    }
+  ],
+  "trips": [
+    {
+      "tripId": "fixture-a-line-northbound-0900",
+      "serviceCategory": "weekday",
+      "serviceDates": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ],
+      "directionId": 0,
+      "directionLabel": "Northbound",
+      "headsign": "APU/Citrus College",
+      "stopTimes": [
+        {
+          "stationKey": "downtown-long-beach",
+          "arrival": 32400,
+          "departure": 32400,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 34200,
+          "departure": 34260,
+          "stopSequence": 2
+        },
+        {
+          "stationKey": "del-mar",
+          "arrival": 36840,
+          "departure": 36840,
+          "stopSequence": 3
+        }
+      ]
+    },
+    {
+      "tripId": "fixture-a-line-overnight-2355",
+      "serviceCategory": "weekday",
+      "serviceDates": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ],
+      "directionId": 1,
+      "directionLabel": "Southbound",
+      "headsign": "Downtown Long Beach",
+      "stopTimes": [
+        {
+          "stationKey": "del-mar",
+          "arrival": 86100,
+          "departure": 86100,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 88740,
+          "departure": 88800,
+          "stopSequence": 2
+        },
+        {
+          "stationKey": "downtown-long-beach",
+          "arrival": 90420,
+          "departure": 90420,
+          "stopSequence": 3
+        }
+      ]
+    },
+    {
+      "tripId": "fixture-a-line-saturday-short-turn",
+      "serviceCategory": "saturday",
+      "serviceDates": [
+        "2026-08-08"
+      ],
+      "directionId": 1,
+      "directionLabel": "Southbound",
+      "headsign": "7th Street/Metro Center",
+      "stopTimes": [
+        {
+          "stationKey": "del-mar",
+          "arrival": 36420,
+          "departure": 36420,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 39000,
+          "departure": 39000,
+          "stopSequence": 2
+        }
+      ]
+    },
+    {
+      "tripId": "fixture-a-line-southbound-0907",
+      "serviceCategory": "weekday",
+      "serviceDates": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ],
+      "directionId": 1,
+      "directionLabel": "Southbound",
+      "headsign": "Downtown Long Beach",
+      "stopTimes": [
+        {
+          "stationKey": "del-mar",
+          "arrival": 32820,
+          "departure": 32820,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 35400,
+          "departure": 35460,
+          "stopSequence": 2
+        },
+        {
+          "stationKey": "downtown-long-beach",
+          "arrival": 37140,
+          "departure": 37140,
+          "stopSequence": 3
+        }
+      ]
+    },
+    {
+      "tripId": "fixture-a-line-southbound-0937",
+      "serviceCategory": "weekday",
+      "serviceDates": [
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05",
+        "2026-08-06",
+        "2026-08-07"
+      ],
+      "directionId": 1,
+      "directionLabel": "Southbound",
+      "headsign": "Downtown Long Beach",
+      "stopTimes": [
+        {
+          "stationKey": "del-mar",
+          "arrival": 34620,
+          "departure": 34620,
+          "stopSequence": 1
+        },
+        {
+          "stationKey": "7th-street-metro-center",
+          "arrival": 37200,
+          "departure": 37260,
+          "stopSequence": 2
+        },
+        {
+          "stationKey": "downtown-long-beach",
+          "arrival": 38940,
+          "departure": 38940,
+          "stopSequence": 3
+        }
+      ]
+    }
+  ]
+}

@@ -409,6 +409,11 @@ Implemented:
   - `python3 -m scripts.gtfs.main --input-dir ... --output ...`;
   - `python3 -m scripts.gtfs.main --zip ... --output ...`;
   - `python3 -m scripts.gtfs.main --url ... --output ...`.
+- Local UI fixture generation script:
+  - `npm run data:gtfs:fixture`;
+  - writes generated fixture data directly into `public/data`;
+  - keeps manifest fetch paths as `data/...` because the browser resolves them from the Vite/GitHub Pages base path.
+- ESLint ignores `.venv`, `venv`, `node_modules`, build output, and Python cache directories so local virtual environments do not break frontend linting.
 - Safe ZIP extraction with ZIP-slip path protection.
 - URL and local ZIP source support.
 - SHA-256 source provenance for ZIP and URL inputs.
@@ -453,6 +458,7 @@ Commands tested for this GTFS implementation:
 
 ```bash
 python3 -m unittest discover -s tests
+npm run data:gtfs:fixture
 python3 -m scripts.gtfs.main --input-dir fixtures/gtfs/minimal-valid --output /tmp/la-metro-gtfs-output
 npm run check
 ```
@@ -468,13 +474,48 @@ What those commands verify:
   - Python unittest discovery;
   - Vite production build.
 
+Local UI test workflow for generated fixture data:
+
+```bash
+npm run data:gtfs:fixture
+npm run dev -- --host 127.0.0.1
+```
+
+If Vite reports that port `5173` is already in use, use the next port it prints, such as:
+
+```text
+http://127.0.0.1:5174/
+```
+
+Expected generated fixture UI behavior:
+
+- The station dropdowns should contain:
+  - Del Mar;
+  - 7th Street/Metro Center;
+  - Downtown Long Beach.
+- Searching from `Del Mar` to `Downtown Long Beach` on `2026-08-03` after `09:00` should return three trips.
+- Searching from `Downtown Long Beach` to `Del Mar` on `2026-08-03` after `09:00` should return one trip.
+- Result cards should show the service date, start station/time, end station/time, and collapsed stop details.
+
+Implementation issue found and fixed:
+
+- The first generated-data test copied `/tmp/la-metro-gtfs-output/.` into `public/data`, which produced `public/data/data/...`.
+- That was wrong for Vite because `public/data` is served at `/data`, and manifest paths already begin with `data/...`.
+- The compiler writer now strips the deployed URL prefix when writing to the output directory.
+- With `--output public/data`, generated files now land at:
+  - `public/data/manifest.json`;
+  - `public/data/catalog/routes.generated.json`;
+  - `public/data/catalog/stations.generated.json`;
+  - `public/data/routes/a-line/route.generated.json`.
+- The manifest still contains browser fetch paths like `data/catalog/stations.generated.json`.
+
 Generated output from the fixture CLI test:
 
 ```text
 /tmp/la-metro-gtfs-output/manifest.json
-/tmp/la-metro-gtfs-output/data/catalog/routes.generated.json
-/tmp/la-metro-gtfs-output/data/catalog/stations.generated.json
-/tmp/la-metro-gtfs-output/data/routes/a-line/route.generated.json
+/tmp/la-metro-gtfs-output/catalog/routes.generated.json
+/tmp/la-metro-gtfs-output/catalog/stations.generated.json
+/tmp/la-metro-gtfs-output/routes/a-line/route.generated.json
 ```
 
 Current Python modules and responsibilities:
@@ -491,6 +532,8 @@ Current generated-data behavior:
 
 - The compiler writes deterministic `.generated.json` filenames.
 - It does not yet write content-hashed filenames.
+- When `--output public/data` is used, files are written under `public/data/manifest.json`, `public/data/catalog/...`, and `public/data/routes/...`.
+- Manifest paths still include the deployed URL prefix `data/...`, for example `data/catalog/stations.generated.json`, because Vite serves `public/data` at `/data`.
 - It writes `source.sha256` only when compiling from a ZIP path or downloaded URL, because an already extracted `--input-dir` does not provide a canonical source archive to hash.
 - It records `source.url` and `source.retrievedAt` in the manifest.
 - It computes service coverage from active GTFS calendar dates.

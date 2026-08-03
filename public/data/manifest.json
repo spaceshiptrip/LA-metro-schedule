@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "datasetId": "fixture-a-line-2026-08-03",
-  "generatedAt": "2026-08-03T17:45:00.000Z",
+  "datasetId": "gtfs-a-line-2026-08-03-2026-08-08",
+  "generatedAt": "2026-08-03T22:51:43.468Z",
   "source": {
-    "id": "fixture",
-    "label": "Phase 1 fixture data",
+    "id": "metro-rail-gtfs",
+    "label": "LA Metro static rail GTFS",
     "url": "https://gitlab.com/LACMTA/gtfs_rail/raw/master/gtfs_rail.zip",
-    "retrievedAt": "2026-08-03T17:45:00.000Z"
+    "retrievedAt": "2026-08-03T22:51:43.468Z"
   },
   "serviceDateRange": {
     "start": "2026-08-03",
-    "end": "2026-08-09"
+    "end": "2026-08-08"
   },
-  "routeCatalogPath": "data/catalog/routes.fixture.json",
-  "stationCatalogPath": "data/catalog/stations.fixture.json",
+  "routeCatalogPath": "data/catalog/routes.generated.json",
+  "stationCatalogPath": "data/catalog/stations.generated.json",
   "routes": [
     {
       "id": "801",
@@ -21,7 +21,7 @@
       "shortName": "A",
       "longName": "A Line",
       "color": "0072BC",
-      "dataPath": "data/routes/a-line/route.fixture.json"
+      "dataPath": "data/routes/a-line/route.generated.json"
     }
   ]
 }
