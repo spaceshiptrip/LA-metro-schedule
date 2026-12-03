@@ -298,7 +298,8 @@ The owner wants the project to grow beyond A Line direct rail lookup after the s
 
 Future transit-routing goals:
 
-- Add Bee Line / Beeline bus service support after verifying the exact agency, feed source, licensing, route IDs, stop IDs, and update cadence.
+- Add Amtrak Pacific Surfliner schedule and itinerary support, starting with San Diego to Glendale, CA. Verify station coverage and service patterns and show any required connections.
+- Once the query work is complete, add Glendale Beeline scheduled service. Route 3 is the minimum, starting with departures from JPL toward Glendale Galleria. Verify the scheduled feed, licensing, identifiers, and update cadence before expanding to other routes.
 - Support trip planning to a destination and arrival/departure time, not only direct station-to-station rail lookup.
 - Show a complete ordered itinerary with every segment needed to reach the destination.
 - Include bus segments when they are part of the best route.
@@ -314,6 +315,12 @@ Future transit-routing goals:
   - real-time overlays later;
   - no private API keys in browser code;
   - no server requirement unless the owner explicitly changes the architecture.
+
+### Shareable real-time status
+
+- Add a live status view after scheduled Route 3 queries work. Start with the next three predicted departures from JPL toward Glendale Galleria and show the last successful update. Label scheduled fallback times and show when live predictions are unavailable.
+- Generate a copyable app URL that preserves the agency, route, boarding stop, direction, and date choice. For example, a proposed link is `/#/live?agency=glendale&route=03&stop=jpl_d&direction=SBgall&date=today`.
+- Opening or refreshing the URL should fetch fresh predictions for the same selection without requiring users to enter the route again. Resolve `date=today` in the agency's local time on each load so a saved link can be reused.
 
 ### Glendale Beeline real-time feed (verified December 3, 2026)
 
@@ -337,6 +344,7 @@ Future wearable/companion-device goals:
   - Amazfit Bip Max or similarly constrained watch;
   - Garmin Epix Pro 2 51mm.
 - Show upcoming departure and arrival times on the wearable.
+- For the first Garmin Connect IQ app, reuse the Route 3 selection from the web status view. Show the next JPL departures, countdowns, and when the predictions were updated. Show arrival estimates when available and distinguish live predictions from scheduled times.
 - Provide alerts as the user approaches a boarding stop, transfer stop, or destination.
 - Show stop-by-stop progress during the trip.
 - Show ETA and remaining trip progress.
