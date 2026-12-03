@@ -297,6 +297,20 @@ Future transit-routing goals:
   - no private API keys in browser code;
   - no server requirement unless the owner explicitly changes the architecture.
 
+### Glendale Beeline real-time feed (verified December 3, 2026)
+
+Glendale Beeline uses Umo IQ (formerly NextBus) for predictions. A direct request to its public JSON feed returned live predictions without an API key or scraping TransSee. This is a separate provider from LA Metro and is not a GTFS-Realtime feed.
+
+- [Glendale's NextBus information](https://www.glendaletransit.com/services/beeline-bus/nextbus-google-transit)
+- [Public feed documentation](https://retro.umoiq.com/xmlFeedDocs/NextBusXMLFeed.pdf)
+- [Route 3 predictions at JPL, southbound toward Glendale Galleria](https://retro.umoiq.com/service/publicJSONFeed?command=predictions&a=glendale&r=03&s=jpl_d)
+
+Use the exact provider IDs: agency `glendale`, route `03` (leading zero required for the verified request), stop tag `jpl_d` (Jet Propulsion Laboratory; numeric stop ID `237`), direction `SBgall`. Prefer the route-and-stop request above: a stop-ID-only request also returned Route 33.
+
+The verified Route 3 response contained `predictions.direction.prediction` entries with string-valued `epochTime` (Unix milliseconds), `seconds`, `minutes`, and `vehicle` (vehicle ID, not coordinates). It also reported `isDeparture` and sometimes `affectedByLayover`. For a next-three boarding display, sort by prediction time, don't discard vehicles still approaching the stop merely because `isDeparture` is false, and show when the data was last refreshed. Treat empty predictions or a failed fetch as unavailable; label any fallback times as scheduled, not live. Some test requests timed out, so a successful API response is not a reliability guarantee.
+
+This is a verified endpoint, not an implemented integration. Before adding it to GitHub Pages, verify browser CORS from the deployed origin and the provider's usage terms, attribution, and polling limits. Keep the static Metro MVP independent of the live feed. For the Garmin Epix Pro 2, [Garmin Connect IQ supports JSON requests through Garmin Connect Mobile](https://developer.garmin.com/connect-iq/articles/core-topics/HTTPS.html); test this endpoint on the watch before building a dedicated iPhone companion.
+
 Future wearable/companion-device goals:
 
 - Provide trip information that can be pushed to watches or companion devices.
