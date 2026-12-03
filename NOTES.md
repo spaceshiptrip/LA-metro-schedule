@@ -322,6 +322,13 @@ Future transit-routing goals:
 - Generate a copyable app URL that preserves the agency, route, boarding stop, direction, and date choice. For example, a proposed link is `/#/live?agency=glendale&route=03&stop=jpl_d&direction=SBgall&date=today`.
 - Opening or refreshing the URL should fetch fresh predictions for the same selection without requiring users to enter the route again. Resolve `date=today` in the agency's local time on each load so a saved link can be reused.
 
+#### Live arrivals for a specific trip
+
+- For every supported service, let the user pick a specific train or bus trip from search results and choose the station or stop where they want to track its arrival. For example, select a particular Friday Pacific Surfliner train and track when it will reach Glendale.
+- Use a fresh arrival prediction for that exact trip and stop as the primary ETA. Show when the prediction was last updated. If the provider has no fresh prediction, show “Live ETA unavailable” and label any displayed timetable time separately as scheduled.
+- A saved trip link should preserve the agency, service date, trip identifier and target stop. Show the public train number when available. A link for a Friday train should still track that same trip when reopened on Friday. Before live predictions become available, show that status without substituting a different trip or stop.
+- Verify live trip and stop matching for each provider. Reuse the same saved trip selection and live arrival ETA in the future Garmin app.
+
 ### Glendale Beeline real-time feed (verified December 3, 2026)
 
 Glendale Beeline uses Umo IQ (formerly NextBus) for predictions. A direct request to its public JSON feed returned live predictions without an API key or scraping TransSee. This is a separate provider from LA Metro and is not a GTFS-Realtime feed.
