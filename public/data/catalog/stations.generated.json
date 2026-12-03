@@ -7,7 +7,7 @@
       "name": "Downtown Long Beach Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.768071,
       "lon": -118.192921
@@ -18,7 +18,7 @@
       "name": "Pacific Ave Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.772258,
       "lon": -118.1937
@@ -29,7 +29,7 @@
       "name": "Anaheim Street Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.78183,
       "lon": -118.189384
@@ -40,7 +40,7 @@
       "name": "Pacific Coast Hwy Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.78909,
       "lon": -118.189382
@@ -51,7 +51,7 @@
       "name": "Willow Street Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.807079,
       "lon": -118.189834
@@ -62,7 +62,7 @@
       "name": "Wardlow Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.819865,
       "lon": -118.19609
@@ -73,7 +73,7 @@
       "name": "Del Amo Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.848222,
       "lon": -118.211017
@@ -84,7 +84,7 @@
       "name": "Artesia Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.876082,
       "lon": -118.222503
@@ -95,7 +95,7 @@
       "name": "Compton Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.89749,
       "lon": -118.224249
@@ -106,7 +106,7 @@
       "name": "Willowbrook - Rosa Parks Station - Metro A-Line",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.928048,
       "lon": -118.237555
@@ -117,7 +117,7 @@
       "name": "103rd Street / Watts Towers  Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.94222,
       "lon": -118.243159
@@ -128,7 +128,7 @@
       "name": "Firestone Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.959611,
       "lon": -118.243205
@@ -139,7 +139,7 @@
       "name": "Florence Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.97374,
       "lon": -118.243271
@@ -150,7 +150,7 @@
       "name": "Slauson Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.98876,
       "lon": -118.243398
@@ -161,7 +161,7 @@
       "name": "Vernon Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.00292,
       "lon": -118.243303
@@ -172,7 +172,7 @@
       "name": "Washington Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.01965,
       "lon": -118.243084
@@ -183,7 +183,7 @@
       "name": "San Pedro Street Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.026807,
       "lon": -118.255505
@@ -194,7 +194,7 @@
       "name": "Grand / LATTC Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.033155,
       "lon": -118.269333
@@ -205,7 +205,7 @@
       "name": "Pico Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.040735,
       "lon": -118.266118
@@ -216,7 +216,7 @@
       "name": "7th Street / Metro Center Station - Metro A & E Lines",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.04861,
       "lon": -118.258822
@@ -227,7 +227,7 @@
       "name": "1st Street Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.76874,
       "lon": -118.189362
@@ -238,7 +238,7 @@
       "name": "5th Street Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 33.773598,
       "lon": -118.189412
@@ -249,7 +249,7 @@
       "name": "Glendora Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.1319,
       "lon": -117.8663
@@ -260,7 +260,7 @@
       "name": "San Dimas Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.1052,
       "lon": -117.8058
@@ -271,7 +271,7 @@
       "name": "La Verne / Fairplex Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.0972,
       "lon": -117.7681
@@ -282,7 +282,7 @@
       "name": "Pomona North Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.094,
       "lon": -117.7522
@@ -293,7 +293,7 @@
       "name": "Union Station - Metro B & D Lines",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.056197,
       "lon": -118.234249
@@ -304,7 +304,7 @@
       "name": "Chinatown Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.063861,
       "lon": -118.23584
@@ -315,7 +315,7 @@
       "name": "Lincoln Heights / Cypress Park Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.080949,
       "lon": -118.220429
@@ -326,7 +326,7 @@
       "name": "Heritage Square / Arroyo Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.087227,
       "lon": -118.213213
@@ -337,7 +337,7 @@
       "name": "Southwest Museum Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.098243,
       "lon": -118.206712
@@ -348,7 +348,7 @@
       "name": "Highland Park Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.111179,
       "lon": -118.192606
@@ -359,7 +359,7 @@
       "name": "South Pasadena Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.115186,
       "lon": -118.157886
@@ -370,7 +370,7 @@
       "name": "Fillmore Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.133521,
       "lon": -118.148126
@@ -381,7 +381,7 @@
       "name": "Del Mar Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.14191,
       "lon": -118.148214
@@ -392,7 +392,7 @@
       "name": "Memorial Park Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.148356,
       "lon": -118.147512
@@ -403,7 +403,7 @@
       "name": "Lake Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.151806,
       "lon": -118.13139
@@ -414,7 +414,7 @@
       "name": "Allen Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.152417,
       "lon": -118.114348
@@ -425,7 +425,7 @@
       "name": "Sierra Madre Villa Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.147752,
       "lon": -118.081212
@@ -436,7 +436,7 @@
       "name": "Arcadia Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.14286,
       "lon": -118.029199
@@ -447,7 +447,7 @@
       "name": "Monrovia Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.133155,
       "lon": -118.003473
@@ -458,7 +458,7 @@
       "name": "Duarte / City of Hope Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.132518,
       "lon": -117.96768
@@ -469,7 +469,7 @@
       "name": "Irwindale Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.129048,
       "lon": -117.932506
@@ -480,7 +480,7 @@
       "name": "Azusa Downtown Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.135863,
       "lon": -117.906631
@@ -491,7 +491,7 @@
       "name": "APU / Citrus College Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.136814,
       "lon": -117.891636
@@ -502,7 +502,7 @@
       "name": "Grand Ave Arts / Bunker Hill Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.05472448,
       "lon": -118.2515307
@@ -513,7 +513,7 @@
       "name": "Historic Broadway Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.05215607,
       "lon": -118.2463211
@@ -524,7 +524,7 @@
       "name": "Little Tokyo / Arts District Station",
       "aliases": [],
       "routes": [
-        "line"
+        "a-line"
       ],
       "lat": 34.04884524,
       "lon": -118.2387567

@@ -72,6 +72,7 @@ describe("HomePage", () => {
 
     await screen.findByText("Schedule fixture loaded");
 
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: manifestFixture.serviceDateRange.start } });
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await screen.findByText("3 trips found");
@@ -97,6 +98,7 @@ describe("HomePage", () => {
 
     await screen.findByText("Schedule fixture loaded");
 
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: manifestFixture.serviceDateRange.start } });
     fireEvent.click(screen.getByRole("button", { name: /search/i }));
 
     await screen.findByText("3 trips found");

@@ -267,6 +267,12 @@ The user explicitly requested that final/polished result cards show the start st
 
 The user also requested route line/number and transfer line details in result cards. The current app only supports direct trips, so no transfer options are fabricated. The result model now includes a `segments` array and `transferCount`. Direct trips emit one segment and `transferCount: 0`. Future itinerary routing can return multiple segments for bus, rail, Metrolink, Bee Line / Beeline, or other agencies without redesigning the card model.
 
+Additional result-card information still needs UX polish:
+
+- Estimated travel time should be labeled prominently. The current card displays duration, but it should be easier to scan as `Estimated travel time` or similar.
+- Estimated arrival time should be labeled prominently as `ETA` or `Estimated arrival`. The scheduled arrival time is already present, but the UI should make clear that this is the arrival estimate for the selected trip.
+- Until real-time is implemented, ETA means scheduled/static GTFS ETA. Once real-time data is verified and integrated, the card should distinguish scheduled ETA from live-adjusted ETA.
+
 ## Current visual asset decisions
 
 The About page includes two user-provided images:
@@ -308,6 +314,20 @@ Future transit-routing goals:
   - real-time overlays later;
   - no private API keys in browser code;
   - no server requirement unless the owner explicitly changes the architecture.
+
+### Glendale Beeline real-time feed (verified December 3, 2026)
+
+Glendale Beeline uses Umo IQ (formerly NextBus) for predictions. A direct request to its public JSON feed returned live predictions without an API key or scraping TransSee. This is a separate provider from LA Metro and is not a GTFS-Realtime feed.
+
+- [Glendale's NextBus information](https://www.glendaletransit.com/services/beeline-bus/nextbus-google-transit)
+- [Public feed documentation](https://retro.umoiq.com/xmlFeedDocs/NextBusXMLFeed.pdf)
+- [Route 3 predictions at JPL, southbound toward Glendale Galleria](https://retro.umoiq.com/service/publicJSONFeed?command=predictions&a=glendale&r=03&s=jpl_d)
+
+Use the exact provider IDs: agency `glendale`, route `03` (leading zero required for the verified request), stop tag `jpl_d` (Jet Propulsion Laboratory; numeric stop ID `237`), direction `SBgall`. Prefer the route-and-stop request above: a stop-ID-only request also returned Route 33.
+
+The verified Route 3 response contained `predictions.direction.prediction` entries with string-valued `epochTime` (Unix milliseconds), `seconds`, `minutes`, and `vehicle` (vehicle ID, not coordinates). It also reported `isDeparture` and sometimes `affectedByLayover`. For a next-three boarding display, sort by prediction time, don't discard vehicles still approaching the stop merely because `isDeparture` is false, and show when the data was last refreshed. Treat empty predictions or a failed fetch as unavailable; label any fallback times as scheduled, not live. Some test requests timed out, so a successful API response is not a reliability guarantee.
+
+This is a verified endpoint, not an implemented integration. Before adding it to GitHub Pages, verify browser CORS from the deployed origin and the provider's usage terms, attribution, and polling limits. Keep the static Metro MVP independent of the live feed. For the Garmin Epix Pro 2, [Garmin Connect IQ supports JSON requests through Garmin Connect Mobile](https://developer.garmin.com/connect-iq/articles/core-topics/HTTPS.html); test this endpoint on the watch before building a dedicated iPhone companion.
 
 Future wearable/companion-device goals:
 
@@ -555,6 +575,7 @@ Frontend test isolation issue found and fixed:
 - After live generated data replaced the fixture manifest, those tests could accidentally load generated paths while still expecting fixture station/trip behavior.
 - The Home page tests now use an inline fixture manifest that points at fixture catalogs and fixture route data.
 - This keeps tests deterministic regardless of whether `public/data/manifest.json` currently contains synthetic fixture output or live Metro-generated output.
+- The submitted-search tests now select the fixture's first service date explicitly so they pass after the fixture expires. All three Home page tests and `npm run check` passed locally on December 3, 2026.
 
 Generated output from the fixture CLI test:
 

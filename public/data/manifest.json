@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "datasetId": "gtfs-a-line-2026-08-01-2026-08-15",
-  "generatedAt": "2026-08-03T23:04:48.324Z",
+  "datasetId": "gtfs-a-line-2026-12-03-2026-12-17",
+  "generatedAt": "2026-12-03T22:38:51.547Z",
   "source": {
     "id": "metro-rail-gtfs",
     "label": "LA Metro static rail GTFS",
     "url": "https://gitlab.com/LACMTA/gtfs_rail/raw/master/gtfs_rail.zip",
-    "retrievedAt": "2026-08-03T23:04:48.324Z",
-    "sha256": "c547f076b6c44b26b5b56a9ff8c7a6dbd27736c44b6856584147607644891ab6"
+    "retrievedAt": "2026-12-03T22:38:51.547Z",
+    "sha256": "815fbcc3b54acf74284cf47784ced8b805d22cf56c77f4160c5ef24f43ae7a06"
   },
   "serviceDateRange": {
-    "start": "2026-08-01",
-    "end": "2026-08-15"
+    "start": "2026-12-03",
+    "end": "2026-12-17"
   },
   "routeCatalogPath": "data/catalog/routes.generated.json",
   "stationCatalogPath": "data/catalog/stations.generated.json",
