@@ -1,4 +1,4 @@
-import { ArrowRightLeft, CalendarDays, Clock, Search } from "lucide-react";
+import { ArrowRightLeft, CalendarDays, Clock, Route, Search } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "../components/ui/button";
@@ -59,6 +59,22 @@ function readInitialSearch(searchParams: URLSearchParams) {
   };
 }
 
+function formatServiceDate(serviceDate: ServiceDate) {
+  const [year, month, day] = serviceDate.split("-").map(Number);
+
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function readableRouteLabel(routeShortName: string, routeLongName: string) {
+  return routeLongName.includes(routeShortName) ? routeLongName : `${routeShortName} ${routeLongName}`;
+}
+
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [initialSearch] = useState(() => readInitialSearch(searchParams));
@@ -105,6 +121,10 @@ export function HomePage() {
   const stationNameByKey = useMemo(
     () => new Map(stationOptions.map((station) => [station.key, station.name])),
     [stationOptions],
+  );
+  const stationName = useCallback(
+    (stationKey: string) => stationNameByKey.get(stationKey) ?? stationKey,
+    [stationNameByKey],
   );
   const canSearch = Boolean(data) && originStationKey !== destinationStationKey;
 
@@ -271,21 +291,103 @@ export function HomePage() {
           <div className="grid gap-3">
             {results.map((result) => (
               <article className="grid gap-2 rounded border border-border bg-surface p-4 shadow-sm" key={result.tripId}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="grid min-w-10 place-items-center rounded px-2 py-1 text-sm font-semibold text-white"
+                      style={{ backgroundColor: `#${result.routeColor ?? "4b5563"}` }}
+                    >
+                      {result.routeShortName}
+                    </span>
+                    <span className="text-sm font-medium">{readableRouteLabel(result.routeShortName, result.routeLongName)}</span>
+                    <span className="rounded bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">{result.routeMode}</span>
+                  </div>
+                  <span className="text-sm font-medium text-muted-foreground">{formatServiceDate(result.serviceDate)}</span>
+                </div>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="text-2xl font-semibold">{formatServiceTime(result.scheduledDeparture)}</span>
                   <span className="text-muted-foreground">to {formatServiceTime(result.scheduledArrival)}</span>
                 </div>
-                <p className="text-sm font-medium">
-                  {stationNameByKey.get(result.originStationKey) ?? result.originStationKey} to{" "}
-                  {stationNameByKey.get(result.destinationStationKey) ?? result.destinationStationKey}
-                </p>
+                <div className="grid gap-1 text-sm font-medium sm:grid-cols-2">
+                  <p>
+                    <span className="text-muted-foreground">Start: </span>
+                    {stationName(result.originStationKey)}
+                    <span className="text-muted-foreground"> at {formatServiceTime(result.scheduledDeparture)}</span>
+                  </p>
+                  <p>
+                    <span className="text-muted-foreground">End: </span>
+                    {stationName(result.destinationStationKey)}
+                    <span className="text-muted-foreground"> at {formatServiceTime(result.scheduledArrival)}</span>
+                  </p>
+                </div>
                 <p className="text-sm text-muted-foreground">
-                  {formatDuration(result.durationSeconds)} · A Line {result.directionLabel.toLowerCase()} toward {result.toward}
+                  {formatDuration(result.durationSeconds)} · {result.directionLabel} toward {result.toward}
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs font-medium">
                   <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">Scheduled</span>
-                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">GTFS static fixture</span>
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">GTFS static</span>
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">
+                    {result.transferCount === 0 ? "Direct trip" : `${result.transferCount} transfer${result.transferCount === 1 ? "" : "s"}`}
+                  </span>
+                  <span className="rounded bg-secondary px-2 py-1 text-secondary-foreground">Trip {result.tripId}</span>
                 </div>
+                <div className="mt-2 grid gap-2 rounded border border-border bg-background p-3">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <Route aria-hidden="true" size={16} />
+                    Line details
+                  </div>
+                  <ol className="grid gap-2">
+                    {result.segments.map((segment, index) => (
+                      <li
+                        className="grid gap-1 text-sm sm:grid-cols-[auto_1fr_auto] sm:items-center"
+                        key={`${result.tripId}-${segment.routeSlug}-${index}`}
+                      >
+                        <span
+                          className="grid min-w-10 place-items-center rounded px-2 py-1 text-xs font-semibold text-white"
+                          style={{ backgroundColor: `#${segment.routeColor ?? "4b5563"}` }}
+                        >
+                          {segment.routeShortName}
+                        </span>
+                        <span>
+                          <span className="font-medium">{segment.routeMode}</span>
+                          <span className="text-muted-foreground">
+                            {" "}
+                            {readableRouteLabel(segment.routeShortName, segment.routeLongName)} from {stationName(segment.originStationKey)} to{" "}
+                            {stationName(segment.destinationStationKey)}
+                          </span>
+                        </span>
+                        <span className="text-muted-foreground">
+                          {formatServiceTime(segment.scheduledDeparture)} to {formatServiceTime(segment.scheduledArrival)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <details className="mt-2 rounded border border-border bg-background p-3">
+                  <summary className="cursor-pointer text-sm font-medium">Stops on this trip</summary>
+                  <ol className="mt-3 grid gap-2">
+                    {result.stops.map((stop, index) => {
+                      const isFirstStop = index === 0;
+                      const isLastStop = index === result.stops.length - 1;
+
+                      return (
+                        <li className="grid grid-cols-[auto_1fr_auto] items-center gap-3 text-sm" key={`${result.tripId}-${stop.stopSequence}`}>
+                          <span className="grid size-6 place-items-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground">
+                            {index + 1}
+                          </span>
+                          <span>
+                            {stationName(stop.stationKey)}
+                            {isFirstStop ? <span className="text-muted-foreground"> · start</span> : null}
+                            {isLastStop ? <span className="text-muted-foreground"> · end</span> : null}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {formatServiceTime(isFirstStop ? stop.departure : stop.arrival)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
               </article>
             ))}
           </div>

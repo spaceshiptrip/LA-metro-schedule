@@ -5,6 +5,7 @@ export interface RouteSummary {
   slug: string;
   shortName: string;
   longName: string;
+  routeType?: number;
   color?: string;
 }
 
@@ -76,6 +77,7 @@ export interface StopTime {
 export interface Trip {
   tripId: string;
   serviceCategory: ServiceCategory;
+  serviceDates: ServiceDate[];
   directionId: DirectionId;
   directionLabel: string;
   headsign: string;

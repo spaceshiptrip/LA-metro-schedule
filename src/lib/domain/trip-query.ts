@@ -11,6 +11,12 @@ export interface JourneyQuery {
 
 export interface JourneyResult {
   routeSlug: string;
+  routeId: string;
+  routeShortName: string;
+  routeLongName: string;
+  routeColor?: string;
+  routeType?: number;
+  routeMode: string;
   tripId: string;
   serviceDate: ServiceDate;
   originStationKey: string;
@@ -22,6 +28,26 @@ export interface JourneyResult {
   toward: string;
   realtimeStatus: "not-configured";
   source: "gtfs-static";
+  stops: StopTime[];
+  segments: JourneySegment[];
+  transferCount: number;
+}
+
+export interface JourneySegment {
+  routeSlug: string;
+  routeId: string;
+  routeShortName: string;
+  routeLongName: string;
+  routeColor?: string;
+  routeType?: number;
+  routeMode: string;
+  originStationKey: string;
+  destinationStationKey: string;
+  scheduledDeparture: number;
+  scheduledArrival: number;
+  directionLabel: string;
+  toward: string;
+  stops: StopTime[];
 }
 
 export type JourneyQueryEmptyReason =
@@ -47,6 +73,7 @@ interface MatchedTrip {
   trip: Trip;
   origin: StopTime;
   destination: StopTime;
+  stops: StopTime[];
 }
 
 function isWithinCoverage(route: CompiledRouteData, serviceDate: ServiceDate) {
@@ -82,46 +109,100 @@ function findStationPair(trip: Trip, originStationKey: string, destinationStatio
     return null;
   }
 
-  const destination = trip.stopTimes
+  const destinationOffset = trip.stopTimes
     .slice(originIndex + 1)
-    .find((stopTime) => stopTime.stationKey === destinationStationKey && allowsDropOff(stopTime));
+    .findIndex((stopTime) => stopTime.stationKey === destinationStationKey && allowsDropOff(stopTime));
 
-  if (!destination) {
+  if (destinationOffset < 0) {
     return null;
   }
+
+  const destinationIndex = originIndex + 1 + destinationOffset;
+  const destination = trip.stopTimes[destinationIndex];
 
   return {
     trip,
     origin: trip.stopTimes[originIndex],
     destination,
+    stops: trip.stopTimes.slice(originIndex, destinationIndex + 1),
   };
 }
 
+export function modeLabelForRouteType(routeType: number | undefined) {
+  switch (routeType) {
+    case 0:
+      return "Rail";
+    case 1:
+      return "Metro rail";
+    case 2:
+      return "Rail";
+    case 3:
+      return "Bus";
+    case 4:
+      return "Ferry";
+    case 11:
+      return "Bus";
+    case 12:
+      return "Monorail";
+    default:
+      return "Transit";
+  }
+}
+
 export function findDirectTrips(route: CompiledRouteData, query: JourneyQuery): JourneyResult[] {
-  const serviceCategory = serviceCategoryForDate(query.serviceDate);
   const maxResults = query.maxResults ?? 5;
 
   return route.trips
-    .filter((trip) => trip.serviceCategory === serviceCategory)
+    .filter((trip) => trip.serviceDates.includes(query.serviceDate))
     .map((trip) => findStationPair(trip, query.originStationKey, query.destinationStationKey))
     .filter((match): match is MatchedTrip => match !== null)
     .filter((match) => match.origin.departure >= query.earliestDeparture)
     .sort((left, right) => left.origin.departure - right.origin.departure)
     .slice(0, maxResults)
-    .map((match) => ({
-      routeSlug: route.slug,
-      tripId: match.trip.tripId,
-      serviceDate: query.serviceDate,
-      originStationKey: query.originStationKey,
-      destinationStationKey: query.destinationStationKey,
-      scheduledDeparture: match.origin.departure,
-      scheduledArrival: match.destination.arrival,
-      durationSeconds: match.destination.arrival - match.origin.departure,
-      directionLabel: match.trip.directionLabel,
-      toward: match.trip.headsign,
-      realtimeStatus: "not-configured",
-      source: "gtfs-static",
-    }));
+    .map((match) => {
+      const toward = match.trip.headsign || match.trip.directionLabel;
+      const routeMode = modeLabelForRouteType(route.routeType);
+      const segment: JourneySegment = {
+        routeSlug: route.slug,
+        routeId: route.id,
+        routeShortName: route.shortName,
+        routeLongName: route.longName,
+        routeColor: route.color,
+        routeType: route.routeType,
+        routeMode,
+        originStationKey: query.originStationKey,
+        destinationStationKey: query.destinationStationKey,
+        scheduledDeparture: match.origin.departure,
+        scheduledArrival: match.destination.arrival,
+        directionLabel: match.trip.directionLabel,
+        toward,
+        stops: match.stops,
+      };
+
+      return {
+        routeSlug: route.slug,
+        routeId: route.id,
+        routeShortName: route.shortName,
+        routeLongName: route.longName,
+        routeColor: route.color,
+        routeType: route.routeType,
+        routeMode,
+        tripId: match.trip.tripId,
+        serviceDate: query.serviceDate,
+        originStationKey: query.originStationKey,
+        destinationStationKey: query.destinationStationKey,
+        scheduledDeparture: match.origin.departure,
+        scheduledArrival: match.destination.arrival,
+        durationSeconds: match.destination.arrival - match.origin.departure,
+        directionLabel: match.trip.directionLabel,
+        toward,
+        realtimeStatus: "not-configured" as const,
+        source: "gtfs-static" as const,
+        stops: match.stops,
+        segments: [segment],
+        transferCount: 0,
+      };
+    });
 }
 
 export function queryDirectTrips(route: CompiledRouteData, query: JourneyQuery): JourneyQueryOutcome {
@@ -143,9 +224,8 @@ export function queryDirectTrips(route: CompiledRouteData, query: JourneyQuery):
     return { status: "empty", reason: "no-service-on-date", results: [] };
   }
 
-  const serviceCategory = serviceCategoryForDate(query.serviceDate);
   const directTripsForDate = route.trips
-    .filter((trip) => trip.serviceCategory === serviceCategory)
+    .filter((trip) => trip.serviceDates.includes(query.serviceDate))
     .map((trip) => findStationPair(trip, query.originStationKey, query.destinationStationKey))
     .filter((match): match is MatchedTrip => match !== null);
 

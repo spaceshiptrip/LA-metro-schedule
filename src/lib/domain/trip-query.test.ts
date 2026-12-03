@@ -19,6 +19,25 @@ describe("findDirectTrips", () => {
       "fixture-a-line-southbound-0907",
       "fixture-a-line-southbound-0937",
     ]);
+    expect(results[0]).toMatchObject({
+      routeId: "801",
+      routeShortName: "A",
+      routeLongName: "A Line",
+      routeMode: "Rail",
+      transferCount: 0,
+    });
+    expect(results[0].segments).toHaveLength(1);
+    expect(results[0].segments[0]).toMatchObject({
+      routeShortName: "A",
+      routeMode: "Rail",
+      originStationKey: "del-mar",
+      destinationStationKey: "downtown-long-beach",
+    });
+    expect(results[0].stops.map((stop) => stop.stationKey)).toEqual([
+      "del-mar",
+      "7th-street-metro-center",
+      "downtown-long-beach",
+    ]);
   });
 
   it("supports reverse direction trips", () => {
@@ -30,6 +49,23 @@ describe("findDirectTrips", () => {
     });
 
     expect(results[0]?.directionLabel).toBe("Northbound");
+  });
+
+  it("falls back to direction label when GTFS headsign is blank", () => {
+    const routeWithBlankHeadsign = {
+      ...route,
+      trips: [{ ...route.trips[0], headsign: "" }],
+    };
+
+    const results = findDirectTrips(routeWithBlankHeadsign, {
+      originStationKey: "del-mar",
+      destinationStationKey: "downtown-long-beach",
+      serviceDate: "2026-08-03",
+      earliestDeparture: 9 * 60 * 60,
+      maxResults: 1,
+    });
+
+    expect(results[0]?.toward).toBe("Southbound");
   });
 
   it("excludes short-turn trips that do not reach the destination", () => {

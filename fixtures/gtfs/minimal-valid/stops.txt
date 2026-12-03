@@ -1,0 +1,4 @@
+stop_id,stop_name,stop_lat,stop_lon,location_type,parent_station
+del-mar,Del Mar,34.1465,-118.1489,0,
+7th-street-metro-center,7th Street/Metro Center,34.0487,-118.2587,0,
+downtown-long-beach,Downtown Long Beach,33.7681,-118.1929,0,

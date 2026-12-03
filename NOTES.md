@@ -162,6 +162,7 @@ Implemented before the current branch:
 Additional work now implemented on `phase-2-query-core`:
 
 - `serviceWindows` added to compiled route data so service can be evaluated by explicit active dates instead of only weekday/weekend category.
+- Each compiled trip now carries exact `serviceDates` derived from GTFS calendar rules. Query logic filters trips by exact date rather than only broad weekday/Saturday/Sunday category, because real GTFS service IDs can represent arbitrary date sets.
 - Structured query outcomes added:
   - `ok`;
   - `outside-coverage`;
@@ -208,6 +209,7 @@ Tests currently cover:
 - no direct trip on active service date;
 - no later trip after the selected time;
 - Home page fixture search interaction;
+- Home page result cards display service date, start station, end station, and collapsed stop details;
 - Home page stale-result clearing when search criteria change;
 - Home page URL update after submitted search;
 - Home page shared URL restore and auto-search;
@@ -243,17 +245,33 @@ Implemented:
 
 Result cards currently show:
 
+- service date;
+- route line letter/number;
+- route mode label, currently derived from GTFS `route_type`;
+- route long name;
 - scheduled departure time;
 - scheduled arrival time;
-- origin station name;
-- destination station name;
+- start/origin station name and scheduled start time;
+- end/destination station name and scheduled end time;
 - duration;
 - line and direction;
 - terminal/headsign;
 - scheduled badge;
-- GTFS static fixture badge.
+- GTFS static badge.
+- direct-trip or transfer-count badge;
+- trip ID badge;
+- line details block showing the segment route, mode, start/end stations, and segment times.
+- collapsed stop details, expandable by the user, showing the matched origin-to-destination stop sequence with stop names and times.
 
 The user explicitly requested that final/polished result cards show the start station and end station. That has been implemented in the current branch and is now also reflected in section 15.3.
+
+The user also requested route line/number and transfer line details in result cards. The current app only supports direct trips, so no transfer options are fabricated. The result model now includes a `segments` array and `transferCount`. Direct trips emit one segment and `transferCount: 0`. Future itinerary routing can return multiple segments for bus, rail, Metrolink, Bee Line / Beeline, or other agencies without redesigning the card model.
+
+Additional result-card information still needs UX polish:
+
+- Estimated travel time should be labeled prominently. The current card displays duration, but it should be easier to scan as `Estimated travel time` or similar.
+- Estimated arrival time should be labeled prominently as `ETA` or `Estimated arrival`. The scheduled arrival time is already present, but the UI should make clear that this is the arrival estimate for the selected trip.
+- Until real-time is implemented, ETA means scheduled/static GTFS ETA. Once real-time data is verified and integrated, the card should distinguish scheduled ETA from live-adjusted ETA.
 
 ## Current visual asset decisions
 
@@ -361,12 +379,10 @@ Future map and real-time visualization goals:
 
 The app does not yet:
 
-- download Metro static rail GTFS;
-- parse GTFS ZIP files;
-- compile real LA Metro route, station, trip, stop-time, calendar, or calendar-date data;
 - parse the PDF timetable;
 - publish generated content-hashed JSON shards;
-- run scheduled data refreshes that commit generated data;
+- run scheduled data refreshes that automatically download, unpack, compile, validate, commit, and deploy generated GTFS data;
+- expose any owner-triggered UI control for requesting a backend/static-data refresh;
 - implement a real-time provider;
 - verify browser CORS for `api.metro.net`;
 - implement shareable search URLs;
@@ -393,8 +409,244 @@ The next useful Phase 2 tasks are:
 5. Add tests for exact-boundary behavior at coverage start/end dates.
 6. Decide whether `serviceWindows` should remain in the compiled route contract or be replaced by a more GTFS-like calendar structure during Phase 5.
 7. Improve Home page state so changing form inputs after a search either clears stale results or clearly labels them as previous results.
+8. Improve the origin and destination inputs so the user can type a station/stop name and select from autocomplete results instead of manually scanning a long dropdown list.
+   - Use a searchable combobox-style control rather than a plain `<select>`.
+   - Support keyboard navigation, mouse selection, and filtering by station name and aliases.
+   - Keep the selected value as the stable station key in the URL query params.
+   - Handle invalid typed text without crashing or submitting an unknown station key.
+   - This becomes more important as generated GTFS data expands from the small fixture to all A Line stops and eventually bus stops.
 
 After Phase 2 is stable, start Phase 4 and Phase 5 together in a dedicated branch because the GTFS parser and compiler need to be validated against the same generated data contract.
+
+## In progress: Phase 4 and Phase 5 GTFS ingestion/compiler
+
+The `phase-4-gtfs-ingestion` branch has started the static GTFS ingestion path.
+
+Implemented:
+
+- Python GTFS row models for routes, stops, trips, stop times, calendars, and calendar date exceptions.
+- GTFS CSV parser using the Python standard library.
+- Required-file validation for:
+  - `routes.txt`;
+  - `stops.txt`;
+  - `trips.txt`;
+  - `stop_times.txt`;
+  - `calendar.txt`.
+- Optional parsing for `calendar_dates.txt`.
+- GTFS compiler that emits the current browser static-data contract:
+  - `manifest.json`;
+  - generated route catalog;
+  - generated station catalog;
+  - generated route data.
+- CLI entry point:
+  - `python3 -m scripts.gtfs.main --input-dir ... --output ...`;
+  - `python3 -m scripts.gtfs.main --zip ... --output ...`;
+  - `python3 -m scripts.gtfs.main --url ... --output ...`.
+- Local UI fixture generation script:
+  - `npm run data:gtfs:fixture`;
+  - writes generated fixture data directly into `public/data`;
+  - keeps manifest fetch paths as `data/...` because the browser resolves them from the Vite/GitHub Pages base path.
+- ESLint ignores `.venv`, `venv`, `node_modules`, build output, and Python cache directories so local virtual environments do not break frontend linting.
+- Safe ZIP extraction with ZIP-slip path protection.
+- URL and local ZIP source support.
+- SHA-256 source provenance for ZIP and URL inputs.
+- Atomic text writes for generated JSON.
+- Minimal synthetic GTFS fixture under `fixtures/gtfs/minimal-valid`.
+- Python unit tests for:
+  - parsing the minimal feed;
+  - compiling the browser contract;
+  - writing generated files;
+  - missing required-file failures;
+  - safe ZIP extraction;
+  - ZIP-slip rejection.
+- `npm run check` now includes Python GTFS tests through `npm run test:python`.
+
+Python environment status:
+
+- The current GTFS parser/compiler intentionally uses only the Python standard library.
+- No `pip install` is required for the current Phase 4/5 slice.
+- The code was tested with the system `python3` command available in the local shell.
+- A project virtual environment is still recommended as best practice before adding Python dependencies.
+- The future PDF parser, XLSX export, Google Sheets integration, richer validation tooling, or code-quality tooling may require packages such as:
+  - `pdfplumber`;
+  - `openpyxl`;
+  - `google-api-python-client`;
+  - `pytest`;
+  - `ruff`;
+  - `mypy`.
+- When those dependencies are introduced, pin them in `scripts/requirements.txt` or move to a structured `pyproject.toml` dependency setup before relying on them in CI.
+- Do not commit `.venv/`; it is ignored by `.gitignore`.
+
+Recommended local virtual environment setup:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
+
+At the current stage, after activating the virtual environment, no package install is necessary to run the GTFS parser/compiler tests.
+
+Commands tested for this GTFS implementation:
+
+```bash
+python3 -m unittest discover -s tests
+npm run data:gtfs:fixture
+python3 -m scripts.gtfs.main --input-dir fixtures/gtfs/minimal-valid --output /tmp/la-metro-gtfs-output
+npm run check
+```
+
+What those commands verify:
+
+- `python3 -m unittest discover -s tests` verifies the Python parser, compiler, safe ZIP extraction, and generated contract behavior.
+- `python3 -m scripts.gtfs.main --input-dir fixtures/gtfs/minimal-valid --output /tmp/la-metro-gtfs-output` verifies the CLI can compile an extracted GTFS directory into static JSON files.
+- `npm run check` verifies the combined project:
+  - ESLint;
+  - TypeScript typecheck;
+  - Vitest frontend/domain tests;
+  - Python unittest discovery;
+  - Vite production build.
+
+Local UI test workflow for generated fixture data:
+
+```bash
+npm run data:gtfs:fixture
+npm run dev -- --host 127.0.0.1
+```
+
+If Vite reports that port `5173` is already in use, use the next port it prints, such as:
+
+```text
+http://127.0.0.1:5174/
+```
+
+Expected generated fixture UI behavior:
+
+- The station dropdowns should contain:
+  - Del Mar;
+  - 7th Street/Metro Center;
+  - Downtown Long Beach.
+- Searching from `Del Mar` to `Downtown Long Beach` on `2026-08-03` after `09:00` should return three trips.
+- Searching from `Downtown Long Beach` to `Del Mar` on `2026-08-03` after `09:00` should return one trip.
+- Result cards should show the service date, start station/time, end station/time, and collapsed stop details.
+
+Implementation issue found and fixed:
+
+- The first generated-data test copied `/tmp/la-metro-gtfs-output/.` into `public/data`, which produced `public/data/data/...`.
+- That was wrong for Vite because `public/data` is served at `/data`, and manifest paths already begin with `data/...`.
+- The compiler writer now strips the deployed URL prefix when writing to the output directory.
+- With `--output public/data`, generated files now land at:
+  - `public/data/manifest.json`;
+  - `public/data/catalog/routes.generated.json`;
+  - `public/data/catalog/stations.generated.json`;
+  - `public/data/routes/a-line/route.generated.json`.
+- The manifest still contains browser fetch paths like `data/catalog/stations.generated.json`.
+
+Live Metro rail GTFS issue found and fixed during local validation:
+
+- The official LA Metro rail GTFS feed for route `801` had an empty `route_short_name` value in the tested snapshot.
+- The compiler initially used that empty short name to derive the route display name and route slug.
+- That produced invalid browser data:
+  - manifest route `shortName` was an empty string;
+  - generated route slug became `line`;
+  - generated route path became `data/routes/line/route.generated.json`;
+  - Zod manifest validation rejected the empty short name.
+- The compiler now derives the display short name from `route_long_name` when `route_short_name` is blank.
+- For `Metro A Line`, the compiler derives:
+  - `shortName: "A"`;
+  - `slug: "a-line"`;
+  - route data path `data/routes/a-line/route.generated.json`.
+- The generated local `public/data` files were corrected to use the `a-line` slug and path.
+- The stray generated `public/data/routes/line` directory was removed.
+
+Additional live Metro GTFS issue found and fixed:
+
+- The tested live Metro A Line GTFS data contains blank `trip_headsign` values for many or all trips.
+- The browser schema previously required every trip `headsign` to be non-empty.
+- That could make the UI fail to load validated generated data even though the route, stops, calendar, and stop times were usable.
+- The compiler now writes a fallback headsign from `directionLabel` when `trip_headsign` is blank.
+- The browser route schema now allows an empty `headsign` for existing generated files and older data snapshots.
+- The trip query layer now falls back to `directionLabel` when the result `toward` value would otherwise be blank.
+- The result badge text was changed from `GTFS static fixture` to `GTFS static` because current UI data may be generated from either the synthetic fixture or live Metro GTFS.
+
+Frontend test isolation issue found and fixed:
+
+- Home page tests previously coupled themselves to the current checked-in `public/data/manifest.json`.
+- After live generated data replaced the fixture manifest, those tests could accidentally load generated paths while still expecting fixture station/trip behavior.
+- The Home page tests now use an inline fixture manifest that points at fixture catalogs and fixture route data.
+- This keeps tests deterministic regardless of whether `public/data/manifest.json` currently contains synthetic fixture output or live Metro-generated output.
+- The submitted-search tests now select the fixture's first service date explicitly so they pass after the fixture expires. All three Home page tests and `npm run check` passed locally on December 3, 2026.
+
+Generated output from the fixture CLI test:
+
+```text
+/tmp/la-metro-gtfs-output/manifest.json
+/tmp/la-metro-gtfs-output/catalog/routes.generated.json
+/tmp/la-metro-gtfs-output/catalog/stations.generated.json
+/tmp/la-metro-gtfs-output/routes/a-line/route.generated.json
+```
+
+Current Python modules and responsibilities:
+
+- `scripts/gtfs/models.py`: dataclass row models for the subset of GTFS currently parsed.
+- `scripts/gtfs/parse.py`: CSV parsing and required-file validation.
+- `scripts/gtfs/compile.py`: conversion from parsed GTFS rows into the browser static-data contract.
+- `scripts/gtfs/download.py`: ZIP download and safe extraction helpers.
+- `scripts/gtfs/main.py`: CLI entry point.
+- `scripts/shared/atomic_write.py`: atomic text writes for generated files.
+- `scripts/shared/hashing.py`: SHA-256 file hashing for source provenance.
+
+Current generated-data behavior:
+
+- The compiler writes deterministic `.generated.json` filenames.
+- It does not yet write content-hashed filenames.
+- When `--output public/data` is used, files are written under `public/data/manifest.json`, `public/data/catalog/...`, and `public/data/routes/...`.
+- Manifest paths still include the deployed URL prefix `data/...`, for example `data/catalog/stations.generated.json`, because Vite serves `public/data` at `/data`.
+- Route summaries now preserve GTFS `route_type` as optional `routeType`.
+- The UI maps `routeType` to a broad mode label:
+  - `0`, `1`, and `2` currently display as rail-style modes;
+  - `3` and `11` display as bus;
+  - `4` displays as ferry;
+  - `12` displays as monorail;
+  - unknown or missing values display as generic transit.
+- The current A Line fixture and generated local data are marked with `routeType: 0`.
+- It writes `source.sha256` only when compiling from a ZIP path or downloaded URL, because an already extracted `--input-dir` does not provide a canonical source archive to hash.
+- It records `source.url` and `source.retrievedAt` in the manifest.
+- It computes service coverage from active GTFS calendar dates.
+- It emits `serviceWindows` by broad service category for UI diagnostics and high-level availability.
+- It also emits exact `serviceDates` per trip so the browser query engine does not rely only on weekday/Saturday/Sunday categories.
+
+Important current limitations:
+
+- The live Metro rail GTFS ZIP has been manually downloaded and compiled locally during this branch.
+- The public app can load the checked-in generated A Line data in `public/data`, but the automated GitHub Actions refresh workflow is not wired to that compiler yet.
+- The compiler currently targets one route ID at a time, defaulting to `801`.
+- Route/station grouping is intentionally conservative and may need refinement after inspecting the real Metro stop hierarchy.
+- Shapes, transfers, fare data, alerts, and real-time feeds are not compiled yet.
+- Generated filenames are deterministic but not content-hashed yet.
+- The scheduled GitHub Actions refresh workflow has not been connected to the compiler yet.
+
+Next data-refresh work:
+
+- Wire the GTFS compiler into GitHub Actions so the repository can refresh schedule data automatically.
+- The automated refresh should:
+  - download the official Metro rail GTFS ZIP;
+  - verify the ZIP can be opened safely;
+  - unpack it with ZIP-slip protection;
+  - compile route `801` into the browser static-data contract;
+  - validate generated JSON with schema/domain tests;
+  - avoid committing when the source feed content is unchanged;
+  - commit changed generated data with the GitHub Actions bot account;
+  - let the existing Pages deployment publish the new static data.
+- Prefer scheduled and manual `workflow_dispatch` refresh first because that fits the current serverless GitHub Pages architecture.
+- A future UI button such as `Update schedule data` or `Refresh backend data` is desirable, but it needs a safe trigger design.
+- A plain public GitHub Pages UI cannot safely store a GitHub token or privileged secret in the browser.
+- Possible safe designs for a future UI-triggered refresh:
+  - owner-only GitHub Actions manual dispatch from the GitHub web UI;
+  - a GitHub Actions workflow badge/link or instructions from the diagnostics page;
+  - a local developer command that runs the compiler and commits generated data;
+  - an authenticated external trigger only if the owner later accepts adding a secure backend-like component.
+- Do not add a browser button that embeds a GitHub token, Metro API key, or other credential in frontend code.
 
 ---
 
@@ -417,6 +669,17 @@ Before making large changes:
 Prefer small commits organized by phase. Never commit credentials, OAuth refresh tokens, Google service-account JSON, API keys, cookies, or downloaded private files.
 
 The application must remain usable as a static GitHub Pages site. Every browser feature must work after a normal Vite production build without a backend process.
+
+For every future upgrade, change, design decision, implementation batch, bug fix, or polish pass, update this `NOTES.md` file in the same branch. The notes must capture:
+
+- what changed;
+- why it changed;
+- current limitations;
+- validation performed;
+- what remains unfinished;
+- any new user-facing behavior or future requirement discovered during the work.
+
+Do not rely on chat history as the only record of project decisions.
 
 ---
 

@@ -24,6 +24,7 @@ export const routeSummarySchema = z.object({
   slug: z.string().min(1),
   shortName: z.string().min(1),
   longName: z.string().min(1),
+  routeType: z.number().int().nonnegative().optional(),
   color: z.string().regex(/^[0-9A-Fa-f]{6}$/).optional(),
 });
 

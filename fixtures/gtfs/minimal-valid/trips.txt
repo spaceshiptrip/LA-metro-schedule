@@ -1,0 +1,6 @@
+route_id,service_id,trip_id,trip_headsign,direction_id
+801,weekday,fixture-a-line-southbound-0907,Downtown Long Beach,1
+801,weekday,fixture-a-line-southbound-0937,Downtown Long Beach,1
+801,weekday,fixture-a-line-northbound-0900,APU/Citrus College,0
+801,weekday,fixture-a-line-overnight-2355,Downtown Long Beach,1
+801,saturday,fixture-a-line-saturday-short-turn,7th Street/Metro Center,1

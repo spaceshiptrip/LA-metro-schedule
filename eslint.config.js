@@ -5,7 +5,18 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "build", "coverage", "playwright-report"] },
+  {
+    ignores: [
+      ".venv",
+      "venv",
+      "dist",
+      "build",
+      "coverage",
+      "playwright-report",
+      "node_modules",
+      "**/__pycache__",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

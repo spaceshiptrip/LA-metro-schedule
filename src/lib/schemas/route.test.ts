@@ -9,4 +9,13 @@ describe("compiledRouteDataSchema", () => {
     expect(route.slug).toBe("a-line");
     expect(route.trips).toHaveLength(6);
   });
+
+  it("allows blank GTFS trip headsigns from live Metro data", () => {
+    const route = compiledRouteDataSchema.parse({
+      ...routeFixture,
+      trips: [{ ...routeFixture.trips[0], headsign: "" }],
+    });
+
+    expect(route.trips[0].headsign).toBe("");
+  });
 });
